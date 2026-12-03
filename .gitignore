@@ -1,0 +1,22 @@
+# Godot 4
+.godot/
+.import/
+export/
+*.translation
+*.tmp
+
+# Keystores & Signing
+*.keystore
+*.jks
+*.p12
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Logs & OS
+*.log
+logs/
+.DS_Store
+Thumbs.db

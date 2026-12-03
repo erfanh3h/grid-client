@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/units/unit_view_3d.gd" id="1_uview"]
+[ext_resource type="PackedScene" path="res://scenes/units/HealthBar3D.tscn" id="2_hb"]
+[ext_resource type="Script" path="res://scripts/units/unit_animator.gd" id="3_anim"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_unit"]
+radius = 0.42
+height = 1.0
+
+[node name="UnitView3D" type="Node3D"]
+script = ExtResource("1_uview")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+
+[node name="BodyMesh" type="MeshInstance3D" parent="VisualRoot"]
+cast_shadow = 1
+
+[node name="CrestMesh" type="MeshInstance3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+visible = false
+cast_shadow = 0
+
+[node name="SelectionRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+visible = false
+cast_shadow = 0
+
+[node name="HealthBar3D" parent="." instance=ExtResource("2_hb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0)
+
+[node name="UnitAnimator" type="Node" parent="."]
+script = ExtResource("3_anim")
+
+[node name="PickArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+input_capture_on_drag = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickArea"]
+shape = SubResource("CapsuleShape3D_unit")

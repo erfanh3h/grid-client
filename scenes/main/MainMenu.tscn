@@ -1,0 +1,138 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_mm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsDialog.tscn" id="2_sd"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="HealthHttp" type="HTTPRequest" parent="."]
+unique_name_in_owner = true
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.055, 0.075, 0.115, 1)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 36
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 36
+
+[node name="Center" type="CenterContainer" parent="SafeMargin"]
+layout_mode = 2
+
+[node name="Card" type="PanelContainer" parent="SafeMargin/Center"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+
+[node name="Pad" type="MarginContainer" parent="SafeMargin/Center/Card"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="SafeMargin/Center/Card/Pad"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 40
+text = "GRIDFRONT"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.78, 0.94, 1)
+theme_override_font_sizes/font_size = 14
+text = "Competitive Tactical Hex Auto-Battler"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ServerStatusLabel" type="Label" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Checking server..."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="DifficultyOption" type="OptionButton" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+
+[node name="PlayMatchBtn" type="Button" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Play Practice vs AI"
+
+[node name="OnlinePvpBtn" type="Button" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Online 2P Matchmaking"
+
+[node name="ProgressionBtn" type="Button" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Profile, Rewards & Stats"
+
+[node name="SettingsBtn" type="Button" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+text = "Settings"
+
+[node name="QuitBtn" type="Button" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+text = "Quit"
+
+[node name="LanguageBadge" type="Label" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.60, 0.78, 0.90, 1)
+theme_override_font_sizes/font_size = 12
+text = "Language"
+horizontal_alignment = 1
+
+[node name="VersionLabel" type="Label" parent="SafeMargin/Center/Card/Pad/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.62, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "v0.2.0"
+horizontal_alignment = 1
+
+[node name="SettingsDialog" parent="." instance=ExtResource("2_sd")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1

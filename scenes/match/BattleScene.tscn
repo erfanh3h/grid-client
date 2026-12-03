@@ -1,0 +1,279 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/battle_scene.gd" id="1_bs"]
+[ext_resource type="PackedScene" path="res://scenes/battlefield/Battlefield3D.tscn" id="2_bf"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DraftCard.tscn" id="3_dc"]
+[ext_resource type="PackedScene" path="res://scenes/ui/MergeDialog.tscn" id="4_md"]
+[ext_resource type="PackedScene" path="res://scenes/ui/BattleTransition.tscn" id="5_bt"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ResultsDialog.tscn" id="6_rd"]
+
+[node name="BattleScene" type="Node"]
+script = ExtResource("1_bs")
+
+[node name="AiDebugHttp" type="HTTPRequest" parent="."]
+unique_name_in_owner = true
+
+[node name="Battlefield3D" parent="." instance=ExtResource("2_bf")]
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+
+[node name="RootControl" type="Control" parent="HUDLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SafeMargin" type="MarginContainer" parent="HUDLayer/RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="LayoutVBox" type="VBoxContainer" parent="HUDLayer/RootControl/SafeMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TopBar" type="PanelContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox"]
+layout_mode = 2
+
+[node name="TopHBox" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="BackMenuBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 40)
+layout_mode = 2
+text = "Menu"
+
+[node name="RoundLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "R1/3  |  A 0 - 0 B"
+
+[node name="OpponentLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "VS Opponent"
+
+[node name="TimerLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "PREP: 20s"
+
+[node name="ConnectionLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ONLINE"
+
+[node name="ResetCamBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 40)
+layout_mode = 2
+text = "Cam"
+
+[node name="AiDebugBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(64, 40)
+layout_mode = 2
+text = "AI"
+
+[node name="MessageLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "Ready"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BoardSpacer" type="Control" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="CombatDock" type="PanelContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="CombatVBox" type="VBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CombatScoreLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock/CombatVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.84, 0.36, 1)
+text = "OBJ SCORE  A: 0  |  B: 0"
+horizontal_alignment = 1
+
+[node name="CombatLogLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock/CombatVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Battle in progress..."
+horizontal_alignment = 1
+
+[node name="PreparationDock" type="PanelContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="PrepVBox" type="VBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="StatusRow" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SupplyLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/StatusRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Units: 0/4"
+
+[node name="RerollBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/StatusRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 42)
+layout_mode = 2
+text = "Reroll (1)"
+
+[node name="ReadyBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/StatusRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 42)
+layout_mode = 2
+text = "READY"
+
+[node name="DraftRow" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DraftCard0" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/DraftRow" instance=ExtResource("3_dc")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DraftCard1" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/DraftRow" instance=ExtResource("3_dc")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DraftCard2" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/DraftRow" instance=ExtResource("3_dc")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="InspectRow" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="UnitInfoLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 12
+text = "Select a card to deploy or tap a unit."
+autowrap_mode = 2
+
+[node name="MergeBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 42)
+layout_mode = 2
+disabled = true
+text = "Merge"
+
+[node name="CmdRow" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CommandOption" type="OptionButton" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/CmdRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CommandTargetOption" type="OptionButton" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/CmdRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="SetCommandBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/CmdRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "Set Cmd"
+
+[node name="BattleTransition" parent="HUDLayer/RootControl" instance=ExtResource("5_bt")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="MergeDialog" parent="HUDLayer/RootControl" instance=ExtResource("4_md")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="ResultsDialog" parent="HUDLayer/RootControl" instance=ExtResource("6_rd")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="ReconnectOverlay" type="PanelContainer" parent="HUDLayer/RootControl"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -55.0
+offset_right = 180.0
+offset_bottom = 55.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ReconnectLabel" type="Label" parent="HUDLayer/RootControl/ReconnectOverlay"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reconnecting to match..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AiDebugPanel" type="PanelContainer" parent="HUDLayer/RootControl"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -360.0
+offset_top = 72.0
+offset_right = -12.0
+offset_bottom = 340.0
+grow_horizontal = 0
+
+[node name="AiMargin" type="MarginContainer" parent="HUDLayer/RootControl/AiDebugPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="AiDebugLabel" type="Label" parent="HUDLayer/RootControl/AiDebugPanel/AiMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "AI Debug"
+autowrap_mode = 2

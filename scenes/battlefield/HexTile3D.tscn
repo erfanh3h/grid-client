@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/battlefield/hex_tile_3d.gd" id="1_tile"]
+[ext_resource type="Script" path="res://scripts/battlefield/tile_highlight.gd" id="2_hl"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_hex"]
+height = 0.26
+radius = 0.92
+
+[node name="HexTile3D" type="Node3D"]
+script = ExtResource("1_tile")
+
+[node name="TileBody" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+
+[node name="TileHighlight" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+script = ExtResource("2_hl")
+
+[node name="ObjectiveRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0)
+visible = false
+cast_shadow = 0
+
+[node name="ObjectiveLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866025, 0, -0.866025, 0.5, 0, 0.18, 0)
+visible = false
+pixel_size = 0.012
+text = "C"
+font_size = 36
+outline_size = 6
+
+[node name="PickArea" type="Area3D" parent="."]
+input_capture_on_drag = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PickArea"]
+shape = SubResource("CylinderShape3D_hex")

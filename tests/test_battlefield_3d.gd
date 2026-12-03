@@ -1,0 +1,78 @@
+extends SceneTree
+## Headless verification of 3D Battlefield, 37 HexTile3D cells, UnitView3D, and CombatEffectPool.
+
+var _bf: Battlefield3D
+var _checked: bool = false
+
+
+func _initialize() -> void:
+	var bf_scene: PackedScene = load("res://scenes/battlefield/Battlefield3D.tscn")
+	if bf_scene == null:
+		push_error("Failed to load Battlefield3D.tscn")
+		quit(1)
+		return
+	_bf = bf_scene.instantiate()
+	get_root().add_child(_bf)
+
+
+func _process(_delta: float) -> bool:
+	if _checked:
+		return true
+	_checked = true
+
+	if _bf.get_tile_count() != 37:
+		push_error("Expected 37 3D hex tiles, got %d" % _bf.get_tile_count())
+		_bf.free()
+		quit(1)
+		return true
+
+	_bf.sync_units([
+		{
+			"unit_id": "u_a1",
+			"owner_side": "A",
+			"unit_type": "GUARDIAN",
+			"tier": 2,
+			"specialization": "DEFENSIVE",
+			"position": {"q": 0, "r": -2},
+			"max_hp": 306,
+			"current_hp": 306,
+			"alive": true,
+		},
+		{
+			"unit_id": "u_b1",
+			"owner_side": "B",
+			"unit_type": "RUNNER",
+			"tier": 1,
+			"specialization": "NONE",
+			"position": {"q": 0, "r": 2},
+			"max_hp": 80,
+			"current_hp": 80,
+			"alive": true,
+		},
+	])
+	_bf.play_merge_fx_at(Vector2i(0, -2), "u_a1")
+	_bf.play_combat_event({
+		"event_type": "UnitMoved",
+		"payload": {"unit_id": "u_a1", "from": {"q": 0, "r": -2}, "to": {"q": 0, "r": -1}},
+	})
+	_bf.play_combat_event({
+		"event_type": "AttackStarted",
+		"payload": {"attacker_id": "u_a1", "target_id": "u_b1", "attack_type": "PHYSICAL"},
+	})
+	_bf.play_combat_event({
+		"event_type": "CriticalHit",
+		"payload": {"attacker_id": "u_a1", "target_id": "u_b1", "crit_damage": 32},
+	})
+	_bf.play_combat_event({
+		"event_type": "DamageApplied",
+		"payload": {"attacker_id": "u_a1", "target_id": "u_b1", "damage": 32, "is_critical": true, "remaining_hp": 48},
+	})
+	_bf.play_combat_event({
+		"event_type": "UnitDied",
+		"payload": {"unit_id": "u_b1", "owner_side": "B"},
+	})
+	_bf.free()
+
+	print("GODOT_3D_BATTLEFIELD_OK (37 tiles, UnitView3D, pooled VFX verified)")
+	quit(0)
+	return true

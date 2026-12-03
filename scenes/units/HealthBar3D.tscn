@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/units/health_bar_3d.gd" id="1_hb"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_bg"]
+size = Vector2(1.06, 0.14)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bg"]
+shading_mode = 0
+albedo_color = Color(0.06, 0.08, 0.11, 0.92)
+
+[sub_resource type="QuadMesh" id="QuadMesh_fill"]
+size = Vector2(1.0, 0.10)
+
+[node name="HealthBar3D" type="Node3D"]
+script = ExtResource("1_hb")
+
+[node name="BarPivot" type="Node3D" parent="."]
+
+[node name="BgMesh" type="MeshInstance3D" parent="BarPivot"]
+cast_shadow = 0
+mesh = SubResource("QuadMesh_bg")
+surface_material_override/0 = SubResource("StandardMaterial3D_bg")
+
+[node name="FillPivot" type="Node3D" parent="BarPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.005)
+
+[node name="FillMesh" type="MeshInstance3D" parent="BarPivot/FillPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_fill")
+
+[node name="TierLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+billboard = 1
+pixel_size = 0.0085
+text = "T1"
+font_size = 28
+outline_size = 6

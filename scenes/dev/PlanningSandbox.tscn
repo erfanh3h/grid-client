@@ -1,0 +1,186 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/dev/planning_sandbox.gd" id="1_sandbox"]
+[ext_resource type="Script" path="res://scripts/dev/hex_board_canvas.gd" id="2_canvas"]
+
+[node name="PlanningSandbox" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_sandbox")
+
+[node name="BG" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.08, 0.11, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="RootVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PhaseLabel" type="Label" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "[DEV SANDBOX] Planning System"
+autowrap_mode = 2
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PlayerABtn" type="Button" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "View Player A"
+
+[node name="PlayerBBtn" type="Button" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "View Player B"
+
+[node name="FlipBCheck" type="CheckBox" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Flip 180° for B"
+
+[node name="ResetBtn" type="Button" parent="Margin/RootVBox/TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reset Round"
+
+[node name="BoardCanvas" type="Control" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 360)
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("2_canvas")
+
+[node name="DraftRow" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="CardBtn0" type="Button" parent="Margin/RootVBox/DraftRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Card 1"
+
+[node name="CardBtn1" type="Button" parent="Margin/RootVBox/DraftRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Card 2"
+
+[node name="CardBtn2" type="Button" parent="Margin/RootVBox/DraftRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 68)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Card 3"
+
+[node name="ActionRow" type="HBoxContainer" parent="Margin/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="RerollBtn" type="Button" parent="Margin/RootVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Reroll"
+
+[node name="CommandOption" type="OptionButton" parent="Margin/RootVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="CommandTargetOption" type="OptionButton" parent="Margin/RootVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ApplyCommandBtn" type="Button" parent="Margin/RootVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Set Cmd"
+
+[node name="LockBtn" type="Button" parent="Margin/RootVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Lock Formation"
+
+[node name="TimeoutBtn" type="Button" parent="Margin/RootVBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Timeout"
+
+[node name="MergeBox" type="VBoxContainer" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MergeInfoLabel" type="Label" parent="Margin/RootVBox/MergeBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Merge Ready"
+
+[node name="MergeBtns" type="HBoxContainer" parent="Margin/RootVBox/MergeBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="KeepCellABtn" type="Button" parent="Margin/RootVBox/MergeBox/MergeBtns"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Keep Cell A"
+
+[node name="KeepCellBBtn" type="Button" parent="Margin/RootVBox/MergeBox/MergeBtns"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Keep Cell B"
+
+[node name="MergeOffensiveBtn" type="Button" parent="Margin/RootVBox/MergeBox/MergeBtns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Merge Offensive (1.25 HP / 1.5 DMG / 0.9 Int)"
+
+[node name="MergeDefensiveBtn" type="Button" parent="Margin/RootVBox/MergeBox/MergeBtns"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Merge Defensive (1.7 HP / 1.15 DMG / 0.8 Inc)"
+
+[node name="StatusLabel" type="Label" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 0.72, 1)
+text = "Status: Ready"
+autowrap_mode = 2
+
+[node name="FormationLabel" type="Label" parent="Margin/RootVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Formation:"
+autowrap_mode = 2
