@@ -1,11 +1,33 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/draft_card.gd" id="1_dc"]
+[ext_resource type="Script" path="res://scripts/ui/unit_emblem_icon.gd" id="2_icon"]
 
 [node name="DraftCard" type="Button"]
-custom_minimum_size = Vector2(180, 96)
+custom_minimum_size = Vector2(0, 128)
 size_flags_horizontal = 3
+clip_contents = true
 script = ExtResource("1_dc")
+
+[node name="HeaderPlate" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 48.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.12, 0.22, 0.38, 0.65)
+
+[node name="AccentStrip" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 5.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.28, 0.72, 1, 1)
 
 [node name="Pad" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -15,38 +37,99 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 7
 
 [node name="VBox" type="VBoxContainer" parent="Pad"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 4
 
-[node name="CardTitle" type="Label" parent="Pad/VBox"]
+[node name="HeaderRow" type="HBoxContainer" parent="Pad/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="UnitIcon" type="Control" parent="Pad/VBox/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_icon")
+
+[node name="TitleCol" type="VBoxContainer" parent="Pad/VBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="CardTitle" type="Label" parent="Pad/VBox/HeaderRow/TitleCol"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 15
-text = "GUARDIAN"
-horizontal_alignment = 1
-
-[node name="CardRole" type="Label" parent="Pad/VBox"]
-unique_name_in_owner = true
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.68, 0.78, 0.92, 1)
-theme_override_font_sizes/font_size = 11
-text = "Tank support"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_outline_color = Color(0.03, 0.05, 0.1, 0.9)
+theme_override_constants/outline_size = 3
+text = "Guardian"
 text_overrun_behavior = 3
+
+[node name="CardRole" type="Label" parent="Pad/VBox/HeaderRow/TitleCol"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.84, 0.98, 1)
+theme_override_font_sizes/font_size = 10
+text = "Tank"
+text_overrun_behavior = 3
+
+[node name="RangePill" type="PanelContainer" parent="Pad/VBox/HeaderRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="RangeLabel" type="Label" parent="Pad/VBox/HeaderRow/RangePill"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.42, 1)
+theme_override_font_sizes/font_size = 10
+text = "◈1"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="CardStats" type="Label" parent="Pad/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 11
-text = "HP 180 | DMG 18"
+text = "HP 180 | DMG 18 | RNG 1"
 horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="CardTrait" type="Label" parent="Pad/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.76, 0.88, 0.99, 0.96)
+theme_override_font_sizes/font_size = 10
+text = "Aura: -10% DMG"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+text_overrun_behavior = 3
+
+[node name="SelectHintLabel" type="Label" parent="Pad/VBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.90, 0.36, 1)
+theme_override_font_sizes/font_size = 10
+text = "Tap a blue hex"
+horizontal_alignment = 1
+text_overrun_behavior = 3

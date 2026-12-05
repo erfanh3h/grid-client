@@ -10,6 +10,7 @@ var _timer: float = 0.0
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	GameTheme.style_panel(self, Color(0.04, 0.08, 0.15, 0.90), Color(0.35, 0.78, 1.0, 0.85), 2, 0, 16, 10)
 
 
 func show_banner(text: String, color: Color = Color(0.95, 0.85, 0.35), duration: float = 1.6) -> void:

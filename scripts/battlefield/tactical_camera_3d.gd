@@ -6,20 +6,21 @@ const MIN_PITCH_DEG := -72.0
 const MAX_PITCH_DEG := -38.0
 const MIN_YAW_DEG := -45.0
 const MAX_YAW_DEG := 45.0
-const MIN_DISTANCE := 9.0
-const MAX_DISTANCE := 36.0
+const MIN_DISTANCE := 10.0
+const MAX_DISTANCE := 34.0
 
 @onready var _pitch_node: Node3D = $PitchPivot
 @onready var _camera: Camera3D = $PitchPivot/Camera3D
 
 var _target_yaw_deg: float = 0.0
-var _target_pitch_deg: float = -54.0
-var _target_distance: float = 14.5
-var _target_focus: Vector3 = Vector3(0.0, 0.0, 0.35)
+var _target_pitch_deg: float = -56.0
+var _target_distance: float = 19.2
+var _target_focus: Vector3 = Vector3(0.0, 0.0, 2.35)
 var _orbit_dragging: bool = false
 var _last_drag_pos: Vector2 = Vector2.ZERO
 var _touches: Dictionary = {}
 var _prev_pinch_dist: float = 0.0
+var _shake_trauma: float = 0.0
 
 
 func _ready() -> void:
@@ -36,20 +37,28 @@ func _update_responsive_framing() -> void:
 	if sz.y <= 0.0:
 		return
 	var aspect := sz.x / sz.y
-	# Portrait screens need a slightly wider distance + downward board shift to stay above bottom UI
 	if aspect < 0.85:
-		_target_distance = 17.5
-		_target_focus = Vector3(0.0, 0.0, 1.35)
-		_target_pitch_deg = -58.0
+		# Portrait: frame all 9x9 sector columns (-4..+4) cleanly inside screen width
+		_camera.keep_aspect = Camera3D.KEEP_WIDTH
+		_camera.fov = 44.0
+		_target_distance = 20.8
+		_target_focus = Vector3(0.35, 0.0, 2.15)
+		_target_pitch_deg = -57.0
 	else:
-		_target_distance = 12.2
-		_target_focus = Vector3(0.0, 0.0, 0.45)
-		_target_pitch_deg = -52.0
+		_camera.keep_aspect = Camera3D.KEEP_HEIGHT
+		_camera.fov = 42.0
+		_target_distance = 16.0
+		_target_focus = Vector3(0.35, 0.0, 0.70)
+		_target_pitch_deg = -53.0
 
 
 func reset_view() -> void:
 	_target_yaw_deg = 0.0
 	_update_responsive_framing()
+
+
+func add_shake(amount: float) -> void:
+	_shake_trauma = minf(1.0, _shake_trauma + amount)
 
 
 func _apply_immediate() -> void:
@@ -65,6 +74,15 @@ func _process(delta: float) -> void:
 	rotation_degrees.y = lerpf(rotation_degrees.y, _target_yaw_deg, t)
 	_pitch_node.rotation_degrees.x = lerpf(_pitch_node.rotation_degrees.x, _target_pitch_deg, t)
 	_camera.position.z = lerpf(_camera.position.z, _target_distance, t)
+
+	if _shake_trauma > 0.001:
+		_shake_trauma = maxf(0.0, _shake_trauma - delta * 2.8)
+		var mag := _shake_trauma * _shake_trauma * 0.22
+		_camera.position.x = randf_range(-mag, mag)
+		_camera.position.y = randf_range(-mag, mag)
+	else:
+		_camera.position.x = 0.0
+		_camera.position.y = 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

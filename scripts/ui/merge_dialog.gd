@@ -19,6 +19,12 @@ var _target_coord: Vector2i = Vector2i.ZERO
 
 func _ready() -> void:
 	visible = false
+	GameTheme.style_panel(self, Color(0.06, 0.10, 0.20, 0.98), Color(1.0, 0.82, 0.28, 0.95), 2, 16, 18, 16)
+	GameTheme.style_cta_button(_survivor_a_btn, "SLATE", 9, 10, 6)
+	GameTheme.style_cta_button(_survivor_b_btn, "SLATE", 9, 10, 6)
+	GameTheme.style_cta_button(_offensive_btn, "GOLD", 10, 12, 8)
+	GameTheme.style_cta_button(_defensive_btn, "ROYAL", 10, 12, 8)
+	GameTheme.style_cta_button(_cancel_btn, "SLATE", 10, 12, 7)
 	_apply_texts()
 	EventBus.locale_updated.connect(func(_l: String) -> void: _apply_texts())
 	_survivor_a_btn.pressed.connect(func() -> void: _select_survivor(_unit_a))
@@ -67,8 +73,21 @@ func _select_survivor(u: Dictionary) -> void:
 
 func _refresh_survivor_buttons() -> void:
 	var pos_a := _pos_of(_unit_a)
-	_survivor_a_btn.modulate = Color(1.0, 1.25, 1.0) if _target_coord == pos_a else Color.WHITE
-	_survivor_b_btn.modulate = Color(1.0, 1.25, 1.0) if _target_coord != pos_a else Color.WHITE
+	var a_sel := (_target_coord == pos_a)
+	GameTheme.style_button(
+		_survivor_a_btn,
+		Color(0.12, 0.28, 0.24, 0.96) if a_sel else Color(0.10, 0.15, 0.24, 0.92),
+		Color(0.28, 0.96, 0.62, 0.95) if a_sel else Color(0.32, 0.46, 0.68, 0.55),
+		8,
+		2 if a_sel else 1
+	)
+	GameTheme.style_button(
+		_survivor_b_btn,
+		Color(0.12, 0.28, 0.24, 0.96) if not a_sel else Color(0.10, 0.15, 0.24, 0.92),
+		Color(0.28, 0.96, 0.62, 0.95) if not a_sel else Color(0.32, 0.46, 0.68, 0.55),
+		8,
+		2 if not a_sel else 1
+	)
 
 
 func _confirm(spec: String) -> void:

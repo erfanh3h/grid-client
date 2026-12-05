@@ -132,14 +132,17 @@ func create_test_match(
 	var diff := bot_difficulty if not bot_difficulty.is_empty() else AppConfig.selected_bot_difficulty
 	_prepare_http("create_practice")
 	var url := "%s/api/v1/matches/test" % AppConfig.api_base_url
-	var body := JSON.stringify({
+	var req_payload := {
 		"player_a_id": player_id,
 		"player_b_id": "bot_practice",
 		"planning_seconds": planning_seconds,
 		"auto_opponent": true,
 		"bot_difficulty": diff,
 		"auto_timers": true,
-	})
+	}
+	if AppConfig.selected_hero_deck.size() == 5:
+		req_payload["player_deck"] = Array(AppConfig.selected_hero_deck)
+	var body := JSON.stringify(req_payload)
 	var err := _http.request(url, ["Content-Type: application/json"], HTTPClient.METHOD_POST, body)
 	if err != OK:
 		EventBus.network_error_occurred.emit("Failed to reach backend at %s (err=%d)." % [url, err])
@@ -236,6 +239,13 @@ func send_reposition_unit(unit_id: String, coord: Vector2i) -> void:
 		"unit_id": unit_id,
 		"q": coord.x,
 		"r": coord.y,
+	})
+
+
+func send_swap_units(unit_a_id: String, unit_b_id: String) -> void:
+	send_action("SWAP_UNITS", {
+		"unit_a_id": unit_a_id,
+		"unit_b_id": unit_b_id,
 	})
 
 
@@ -526,6 +536,38 @@ func fetch_match_history(limit: int = 10, offset: int = 0) -> void:
 	var path := "/api/v1/history/me?limit=%d&offset=%d" % [limit, offset]
 	_api_request(path, HTTPClient.METHOD_GET, {}, func(d: Dictionary) -> void:
 		EventBus.match_history_loaded.emit(d)
+	)
+
+
+func fetch_hero_deck() -> void:
+	_api_request("/api/v1/deck/me", HTTPClient.METHOD_GET, {}, func(d: Dictionary) -> void:
+		var dt: Variant = d.get("deck_unit_types", [])
+		if dt is Array and (dt as Array).size() == 5:
+			AppConfig.selected_hero_deck = PackedStringArray(dt)
+		EventBus.deck_loaded.emit(d)
+	)
+
+
+func update_hero_deck(deck_unit_types: PackedStringArray) -> void:
+	var payload := {"deck_unit_types": Array(deck_unit_types)}
+	_api_request("/api/v1/deck/me", HTTPClient.METHOD_PUT, payload, func(d: Dictionary) -> void:
+		var dt: Variant = d.get("deck_unit_types", [])
+		if dt is Array and (dt as Array).size() == 5:
+			AppConfig.selected_hero_deck = PackedStringArray(dt)
+		EventBus.deck_updated.emit(d)
+	)
+
+
+func fetch_trophy_road() -> void:
+	_api_request("/api/v1/trophy-road/me", HTTPClient.METHOD_GET, {}, func(d: Dictionary) -> void:
+		EventBus.trophy_road_loaded.emit(d)
+	)
+
+
+func claim_trophy_milestone(milestone_id: String) -> void:
+	var path := "/api/v1/trophy-road/%s/claim" % milestone_id
+	_api_request(path, HTTPClient.METHOD_POST, {}, func(d: Dictionary) -> void:
+		EventBus.trophy_milestone_claimed.emit(d)
 	)
 
 

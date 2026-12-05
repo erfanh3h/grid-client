@@ -15,6 +15,10 @@ signal main_menu_requested()
 
 func _ready() -> void:
 	visible = false
+	GameTheme.style_panel(self, Color(0.06, 0.10, 0.20, 0.98), Color(1.0, 0.82, 0.30, 0.94), 2, 18, 20, 18)
+	GameTheme.style_cta_button(_next_round_btn, "EMERALD", 11, 14, 9)
+	GameTheme.style_cta_button(_rematch_btn, "ROYAL", 11, 14, 9)
+	GameTheme.style_cta_button(_menu_btn, "SLATE", 10, 12, 8)
 	_apply_texts()
 	EventBus.locale_updated.connect(func(_l: String) -> void: _apply_texts())
 	_next_round_btn.pressed.connect(func() -> void:
@@ -45,6 +49,8 @@ func show_round_result(payload: Dictionary, my_side: String, match_finished: boo
 	var wins: Dictionary = payload.get("round_wins", {})
 	var scores: Dictionary = payload.get("scores", {})
 	var round_id := int(payload.get("round_id", 1))
+	var surviving: Dictionary = payload.get("surviving_counts", {})
+	var enemy_side := "B" if my_side == "A" else "A"
 
 	if winner == null:
 		_title_lbl.text = LocalizationManager.trf("RES_ROUND_DRAW_FMT", {"round": round_id})
@@ -56,13 +62,22 @@ func show_round_result(payload: Dictionary, my_side: String, match_finished: boo
 		_title_lbl.text = LocalizationManager.trf("RES_ROUND_LOSS_FMT", {"round": round_id})
 		_title_lbl.modulate = Color(0.96, 0.40, 0.42)
 
-	_details_lbl.text = LocalizationManager.trf("RES_ROUND_DETAILS_FMT", {
-		"reason": reason,
-		"sa": int(scores.get("A", 0)),
-		"sb": int(scores.get("B", 0)),
-		"wa": int(wins.get("A", 0)),
-		"wb": int(wins.get("B", 0)),
-	})
+	if not surviving.is_empty():
+		_details_lbl.text = LocalizationManager.trf("RES_ROUND_COMBAT_FMT", {
+			"reason": reason,
+			"mine": int(surviving.get(my_side, 0)),
+			"opp": int(surviving.get(enemy_side, 0)),
+			"wa": int(wins.get(my_side, 0)),
+			"wb": int(wins.get(enemy_side, 0)),
+		})
+	else:
+		_details_lbl.text = LocalizationManager.trf("RES_ROUND_DETAILS_FMT", {
+			"reason": reason,
+			"sa": int(scores.get("A", 0)),
+			"sb": int(scores.get("B", 0)),
+			"wa": int(wins.get("A", 0)),
+			"wb": int(wins.get("B", 0)),
+		})
 	_next_round_btn.visible = not match_finished
 	_rematch_btn.visible = match_finished
 	visible = true

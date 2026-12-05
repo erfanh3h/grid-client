@@ -23,6 +23,7 @@ var _last_health_code: int = 0
 
 
 func _ready() -> void:
+	_apply_menu_styles()
 	_apply_translations()
 	EventBus.locale_updated.connect(func(_l: String) -> void: _apply_translations())
 
@@ -48,6 +49,21 @@ func _ready() -> void:
 	_quit_btn.pressed.connect(func() -> void: get_tree().quit())
 	_health_http.request_completed.connect(_on_health_completed)
 	_probe_backend()
+
+
+func _apply_menu_styles() -> void:
+	var card := get_node_or_null("SafeMargin/Center/Card") as PanelContainer
+	if card != null:
+		GameTheme.style_panel(card, Color(0.06, 0.10, 0.20, 0.97), Color(0.36, 0.64, 0.98, 0.92), 2, 18, 22, 20)
+	_title_lbl.add_theme_color_override("font_color", Color(1.0, 0.92, 0.56, 1.0))
+	_title_lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.16, 1.0))
+	_title_lbl.add_theme_constant_override("outline_size", 7)
+	GameTheme.style_option_button(_diff_option, 10)
+	GameTheme.style_cta_button(_play_btn, "EMERALD", 12, 16, 10)
+	GameTheme.style_cta_button(_pvp_btn, "GOLD", 12, 16, 10)
+	GameTheme.style_cta_button(_prog_btn, "ROYAL", 12, 16, 9)
+	GameTheme.style_cta_button(_settings_btn, "SLATE", 10, 14, 8)
+	GameTheme.style_cta_button(_quit_btn, "DANGER", 10, 14, 8)
 
 
 func _apply_translations() -> void:

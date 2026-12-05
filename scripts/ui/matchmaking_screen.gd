@@ -14,6 +14,13 @@ var _transitioning: bool = false
 
 
 func _ready() -> void:
+	var card := get_node_or_null("Center/Card") as PanelContainer
+	if card != null:
+		GameTheme.style_panel(card, Color(0.06, 0.10, 0.20, 0.97), Color(0.36, 0.64, 0.98, 0.92), 2, 18, 20, 18)
+	GameTheme.style_input(_name_input, 10)
+	GameTheme.style_cta_button(_find_btn, "EMERALD", 12, 16, 10)
+	GameTheme.style_cta_button(_cancel_btn, "DANGER", 10, 14, 9)
+	GameTheme.style_cta_button(_back_btn, "SLATE", 10, 14, 8)
 	_apply_translations()
 	EventBus.locale_updated.connect(func(_l: String) -> void: _apply_translations())
 

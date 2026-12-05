@@ -13,6 +13,9 @@ var audio_enabled: bool = true
 var sfx_volume_db: float = -6.0
 var rotate_board_for_player_b: bool = true
 var selected_bot_difficulty: String = "NORMAL"
+var selected_hero_deck: PackedStringArray = PackedStringArray([
+	"GUARDIAN", "RUNNER", "RANGER", "ARTILLERY", "RELAY"
+])
 
 
 func _ready() -> void:

@@ -5,10 +5,11 @@
 [ext_resource type="Script" path="res://scripts/battlefield/combat_effect_pool.gd" id="3_pool"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_grid"]
-sky_top_color = Color(0.06, 0.09, 0.15, 1)
-sky_horizon_color = Color(0.11, 0.15, 0.23, 1)
-ground_bottom_color = Color(0.04, 0.05, 0.08, 1)
-ground_horizon_color = Color(0.09, 0.12, 0.18, 1)
+sky_top_color = Color(0.24, 0.54, 0.90, 1)
+sky_horizon_color = Color(0.68, 0.85, 0.98, 1)
+ground_bottom_color = Color(0.22, 0.34, 0.24, 1)
+ground_horizon_color = Color(0.56, 0.72, 0.62, 1)
+sun_angle_max = 22.0
 
 [sub_resource type="Sky" id="Sky_grid"]
 sky_material = SubResource("ProceduralSkyMaterial_grid")
@@ -17,8 +18,14 @@ sky_material = SubResource("ProceduralSkyMaterial_grid")
 background_mode = 2
 sky = SubResource("Sky_grid")
 ambient_light_source = 2
-ambient_light_color = Color(0.68, 0.76, 0.90, 1)
-ambient_light_energy = 0.65
+ambient_light_color = Color(0.95, 0.96, 1.0, 1)
+ambient_light_energy = 0.88
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.38
+glow_strength = 0.75
+glow_bloom = 0.08
+glow_hdr_threshold = 1.08
 
 [node name="Battlefield3D" type="Node3D"]
 script = ExtResource("1_bf")
@@ -28,11 +35,29 @@ environment = SubResource("Environment_grid")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 6, 12, 6)
-light_energy = 1.15
+light_color = Color(1.0, 0.96, 0.88, 1)
+light_energy = 1.45
 shadow_enabled = true
 directional_shadow_mode = 0
 
+[node name="RimLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, 0.433013, -0.75, -6, 8, -8)
+light_color = Color(0.68, 0.88, 1.0, 1)
+light_energy = 0.65
+shadow_enabled = false
+
+[node name="CenterArenaLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 0)
+light_color = Color(1.0, 0.97, 0.90, 1)
+light_energy = 0.95
+omni_range = 15.0
+shadow_enabled = false
+
+[node name="BackdropRoot" type="Node3D" parent="."]
+
 [node name="TilesRoot" type="Node3D" parent="."]
+
+[node name="MergeLinksRoot" type="Node3D" parent="."]
 
 [node name="UnitsRoot" type="Node3D" parent="."]
 
@@ -43,10 +68,11 @@ script = ExtResource("3_pool")
 script = ExtResource("2_cam")
 
 [node name="PitchPivot" type="Node3D" parent="CameraRig"]
-transform = Transform3D(1, 0, 0, 0, 0.587785, 0.809017, 0, -0.809017, 0.587785, 0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 0.559193, 0.829038, 0, -0.829038, 0.559193, 0, 0, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraRig/PitchPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 14.5)
-fov = 42.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 19.4)
+keep_aspect = 0
+fov = 44.0
 near = 0.2
-far = 120.0
+far = 140.0

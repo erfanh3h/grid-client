@@ -20,8 +20,8 @@ func _process(_delta: float) -> bool:
 		return true
 	_checked = true
 
-	if _bf.get_tile_count() != 37:
-		push_error("Expected 37 3D hex tiles, got %d" % _bf.get_tile_count())
+	if _bf.get_tile_count() != 81:
+		push_error("Expected 81 3D hex tiles, got %d" % _bf.get_tile_count())
 		_bf.free()
 		quit(1)
 		return true
@@ -33,9 +33,12 @@ func _process(_delta: float) -> bool:
 			"unit_type": "GUARDIAN",
 			"tier": 2,
 			"specialization": "DEFENSIVE",
-			"position": {"q": 0, "r": -2},
+			"position": {"q": -1, "r": -2},
 			"max_hp": 306,
 			"current_hp": 306,
+			"energy": 0,
+			"max_energy": 4,
+			"shield_hp": 0,
 			"alive": true,
 		},
 		{
@@ -47,6 +50,9 @@ func _process(_delta: float) -> bool:
 			"position": {"q": 0, "r": 2},
 			"max_hp": 80,
 			"current_hp": 80,
+			"energy": 1,
+			"max_energy": 4,
+			"shield_hp": 0,
 			"alive": true,
 		},
 	])
@@ -57,7 +63,15 @@ func _process(_delta: float) -> bool:
 	})
 	_bf.play_combat_event({
 		"event_type": "AttackStarted",
-		"payload": {"attacker_id": "u_a1", "target_id": "u_b1", "attack_type": "PHYSICAL"},
+		"payload": {"attacker_id": "u_a1", "target_id": "u_b1", "attack_type": "PHYSICAL", "attacker_energy": 1, "attacker_max_energy": 4},
+	})
+	_bf.play_combat_event({
+		"event_type": "SkillCast",
+		"payload": {"unit_id": "u_a1", "unit_type": "GUARDIAN", "skill_name": "AEGIS_BULWARK", "target_id": "u_a1", "affected_ids": ["u_a1"], "energy": 0, "max_energy": 4, "shield_hp": 90},
+	})
+	_bf.play_combat_event({
+		"event_type": "UnitHealed",
+		"payload": {"caster_id": "u_a1", "target_id": "u_a1", "amount": 25, "remaining_hp": 306, "max_hp": 306},
 	})
 	_bf.play_combat_event({
 		"event_type": "CriticalHit",
@@ -65,7 +79,7 @@ func _process(_delta: float) -> bool:
 	})
 	_bf.play_combat_event({
 		"event_type": "DamageApplied",
-		"payload": {"attacker_id": "u_a1", "target_id": "u_b1", "damage": 32, "is_critical": true, "remaining_hp": 48},
+		"payload": {"attacker_id": "u_a1", "target_id": "u_b1", "damage": 32, "is_critical": true, "remaining_hp": 48, "shield_hp": 0, "target_energy": 2, "target_max_energy": 4},
 	})
 	_bf.play_combat_event({
 		"event_type": "UnitDied",
@@ -73,6 +87,6 @@ func _process(_delta: float) -> bool:
 	})
 	_bf.free()
 
-	print("GODOT_3D_BATTLEFIELD_OK (37 tiles, UnitView3D, pooled VFX verified)")
+	print("GODOT_3D_BATTLEFIELD_OK (81 tiles, 9 sectors, UnitView3D, pooled VFX verified)")
 	quit(0)
 	return true

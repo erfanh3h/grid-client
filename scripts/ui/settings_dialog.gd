@@ -16,6 +16,10 @@ const LOCALE_CODES: PackedStringArray = ["fa-IR", "en-US"]
 
 func _ready() -> void:
 	visible = false
+	GameTheme.style_panel(self, Color(0.06, 0.10, 0.20, 0.98), Color(0.36, 0.78, 1.0, 0.92), 2, 16, 18, 16)
+	GameTheme.style_option_button(_quality_opt, 10)
+	GameTheme.style_option_button(_lang_opt, 10)
+	GameTheme.style_cta_button(_close_btn, "ROYAL", 10, 14, 8)
 	_rebuild_texts()
 	EventBus.locale_updated.connect(func(_loc: String) -> void: _rebuild_texts())
 

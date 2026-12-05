@@ -1,39 +1,82 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/units/health_bar_3d.gd" id="1_hb"]
 
+[sub_resource type="QuadMesh" id="QuadMesh_border"]
+size = Vector2(1.12, 0.26)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_border"]
+shading_mode = 0
+albedo_color = Color(0.05, 0.07, 0.12, 0.94)
+
 [sub_resource type="QuadMesh" id="QuadMesh_bg"]
-size = Vector2(1.06, 0.14)
+size = Vector2(1.04, 0.12)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bg"]
 shading_mode = 0
-albedo_color = Color(0.06, 0.08, 0.11, 0.92)
+albedo_color = Color(0.12, 0.16, 0.22, 0.94)
 
 [sub_resource type="QuadMesh" id="QuadMesh_fill"]
-size = Vector2(1.0, 0.10)
+size = Vector2(1.00, 0.10)
+
+[sub_resource type="QuadMesh" id="QuadMesh_energy_bg"]
+size = Vector2(1.04, 0.065)
+
+[sub_resource type="QuadMesh" id="QuadMesh_energy_fill"]
+size = Vector2(1.00, 0.05)
 
 [node name="HealthBar3D" type="Node3D"]
 script = ExtResource("1_hb")
 
 [node name="BarPivot" type="Node3D" parent="."]
 
+[node name="BorderMesh" type="MeshInstance3D" parent="BarPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.025, -0.004)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_border")
+surface_material_override/0 = SubResource("StandardMaterial3D_border")
+
 [node name="BgMesh" type="MeshInstance3D" parent="BarPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
 cast_shadow = 0
 mesh = SubResource("QuadMesh_bg")
 surface_material_override/0 = SubResource("StandardMaterial3D_bg")
 
 [node name="FillPivot" type="Node3D" parent="BarPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0, 0.005)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.02, 0.005)
 
 [node name="FillMesh" type="MeshInstance3D" parent="BarPivot/FillPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
 cast_shadow = 0
 mesh = SubResource("QuadMesh_fill")
 
+[node name="ShieldPivot" type="Node3D" parent="BarPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.02, 0.01)
+visible = false
+
+[node name="ShieldMesh" type="MeshInstance3D" parent="BarPivot/ShieldPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_fill")
+
+[node name="EnergyBgMesh" type="MeshInstance3D" parent="BarPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_energy_bg")
+surface_material_override/0 = SubResource("StandardMaterial3D_bg")
+
+[node name="EnergyPivot" type="Node3D" parent="BarPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -0.085, 0.005)
+
+[node name="EnergyMesh" type="MeshInstance3D" parent="BarPivot/EnergyPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_energy_fill")
+
 [node name="TierLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
 billboard = 1
 pixel_size = 0.0085
-text = "T1"
+text = "★"
 font_size = 28
-outline_size = 6
+outline_size = 7

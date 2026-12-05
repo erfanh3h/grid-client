@@ -18,7 +18,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.055, 0.075, 0.115, 1)
+color = Color(0.035, 0.065, 0.145, 1)
 
 [node name="RootMargin" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -310,3 +310,65 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(96, 40)
 layout_mode = 2
 text = "Next"
+
+[node name="DeckTab" type="ScrollContainer" parent="RootMargin/MainVBox/Tabs"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 4
+
+[node name="DeckVBox" type="VBoxContainer" parent="RootMargin/MainVBox/Tabs/DeckTab"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="DeckTitle" type="Label" parent="RootMargin/MainVBox/Tabs/DeckTab/DeckVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "5-Hero Battle Deck"
+
+[node name="DeckSummaryLabel" type="Label" parent="RootMargin/MainVBox/Tabs/DeckTab/DeckVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.90, 1.0, 1)
+text = "Selected: 5 / 5"
+
+[node name="DeckHeroesBox" type="VBoxContainer" parent="RootMargin/MainVBox/Tabs/DeckTab/DeckVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SaveDeckBtn" type="Button" parent="RootMargin/MainVBox/Tabs/DeckTab/DeckVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Save 5-Hero Deck"
+
+[node name="TrophyRoadTab" type="ScrollContainer" parent="RootMargin/MainVBox/Tabs"]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 5
+
+[node name="TrophyVBox" type="VBoxContainer" parent="RootMargin/MainVBox/Tabs/TrophyRoadTab"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="TrophyTitle" type="Label" parent="RootMargin/MainVBox/Tabs/TrophyRoadTab/TrophyVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Trophy Road"
+
+[node name="TrophySummaryLabel" type="Label" parent="RootMargin/MainVBox/Tabs/TrophyRoadTab/TrophyVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.85, 0.35, 1)
+text = "Trophies: 0"
+
+[node name="TrophyRoadBox" type="VBoxContainer" parent="RootMargin/MainVBox/Tabs/TrophyRoadTab/TrophyVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
