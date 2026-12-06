@@ -5,14 +5,14 @@
 [ext_resource type="Script" path="res://scripts/units/unit_animator.gd" id="3_anim"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_unit"]
-radius = 0.48
-height = 1.15
+radius = 0.50
+height = 1.35
 
 [node name="UnitView3D" type="Node3D"]
 script = ExtResource("1_uview")
 
 [node name="TeamBaseRing" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.035, 0)
 cast_shadow = 0
 
 [node name="SelectionRing" type="MeshInstance3D" parent="."]
@@ -26,37 +26,21 @@ visible = false
 cast_shadow = 0
 
 [node name="VisualRoot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
 
 [node name="PedestalMesh" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
 cast_shadow = 1
 
-[node name="BodyMesh" type="MeshInstance3D" parent="VisualRoot"]
-cast_shadow = 1
-
-[node name="PartAMesh" type="MeshInstance3D" parent="VisualRoot"]
-cast_shadow = 1
-
-[node name="PartBMesh" type="MeshInstance3D" parent="VisualRoot"]
-cast_shadow = 1
-
-[node name="AccentMesh" type="MeshInstance3D" parent="VisualRoot"]
-cast_shadow = 0
-
-[node name="CrestMesh" type="MeshInstance3D" parent="VisualRoot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
-visible = false
-cast_shadow = 0
+[node name="ModelMount" type="Node3D" parent="VisualRoot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0)
 
 [node name="HealthBar3D" parent="." instance=ExtResource("2_hb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, 0)
 
 [node name="UnitAnimator" type="Node" parent="."]
 script = ExtResource("3_anim")
 
 [node name="PickArea" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 input_capture_on_drag = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PickArea"]

@@ -19,12 +19,18 @@ const OBJ_IDS: PackedStringArray = ["LEFT", "CENTER", "RIGHT"]
 @onready var _banner_msg_lbl: Label = %MessageLabel
 @onready var _supply_lbl: Label = %SupplyLabel
 @onready var _slot_pips: Array[ColorRect] = [%SlotPip0, %SlotPip1, %SlotPip2]
+@onready var _inspect_panel: PanelContainer = %InspectPanel
+@onready var _inspector_portrait_box: PanelContainer = %InspectorPortraitBox
+@onready var _inspector_portrait: TextureRect = %InspectorPortrait
 @onready var _unit_info_lbl: Label = %UnitInfoLabel
+@onready var _unit_skill_lbl: Label = %UnitSkillLabel
+@onready var _clear_sel_btn: Button = %ClearSelBtn
 
 @onready var _combat_you_score_lbl: Label = %CombatYouScore
 @onready var _combat_enemy_score_lbl: Label = %CombatEnemyScore
 @onready var _combat_score_bar: ProgressBar = %CombatScoreBar
 @onready var _combat_score_lbl: Label = %CombatScoreLabel
+@onready var _combat_feed_box: PanelContainer = %CombatFeedBox
 @onready var _combat_log_lbl: Label = %CombatLogLabel
 @onready var _obj_status_row: HBoxContainer = %ObjectiveStatusRow
 @onready var _obj_badges: Dictionary = {
@@ -111,7 +117,10 @@ func _apply_tactical_styles() -> void:
 	GameTheme.style_panel(_top_bar, Color(0.06, 0.10, 0.19, 0.96), Color(0.32, 0.58, 0.92, 0.88), 2, 14, 12, 8)
 	GameTheme.style_panel(_guide_banner, Color(0.06, 0.12, 0.24, 0.94), Color(0.32, 0.82, 1.0, 0.88), 2, 11, 14, 7)
 	GameTheme.style_panel(_prep_dock, Color(0.06, 0.10, 0.19, 0.97), Color(0.36, 0.62, 0.96, 0.90), 2, 16, 12, 10)
+	GameTheme.style_panel(_inspect_panel, Color(0.05, 0.08, 0.16, 0.94), Color(0.28, 0.46, 0.74, 0.72), 1, 10, 8, 6)
+	GameTheme.style_panel(_inspector_portrait_box, Color(0.07, 0.12, 0.22, 0.96), Color(0.35, 0.65, 0.95, 0.70), 1, 8, 3, 3)
 	GameTheme.style_panel(_combat_dock, Color(0.06, 0.10, 0.19, 0.96), Color(1.0, 0.78, 0.26, 0.92), 2, 16, 14, 10)
+	GameTheme.style_panel(_combat_feed_box, Color(0.05, 0.08, 0.15, 0.92), Color(0.36, 0.56, 0.84, 0.60), 1, 9, 10, 6)
 	GameTheme.style_panel(_help_overlay, Color(0.06, 0.10, 0.20, 0.98), Color(0.36, 0.84, 1.0, 0.92), 2, 16, 18, 16)
 	GameTheme.style_panel(_reconnect_overlay, Color(0.08, 0.10, 0.18, 0.96), Color(1.0, 0.64, 0.22, 0.92), 2, 12, 14, 10)
 	GameTheme.style_panel(_drag_pill, Color(0.07, 0.15, 0.30, 0.96), Color(1.0, 0.86, 0.32, 0.98), 2, 10, 12, 6)
@@ -124,6 +133,7 @@ func _apply_tactical_styles() -> void:
 	GameTheme.style_cta_button(_reroll_btn, "ROYAL", 10, 10, 6)
 	GameTheme.style_cta_button(_ready_btn, "EMERALD", 10, 12, 6)
 	GameTheme.style_cta_button(_merge_btn, "GOLD", 10, 10, 6)
+	GameTheme.style_cta_button(_clear_sel_btn, "SLATE", 8, 6, 4)
 	GameTheme.style_cta_button(_help_close_btn, "ROYAL", 10, 14, 7)
 
 	var bar_bg := GameTheme.make_box(Color(0.84, 0.20, 0.26, 0.96), Color(0.32, 0.44, 0.64, 0.85), 2, 8, 0, 0, 2, 2)
@@ -135,6 +145,7 @@ func _apply_tactical_styles() -> void:
 func _apply_translations() -> void:
 	LocalizationManager.apply_control_tree(_hud_control)
 	_merge_btn.text = LocalizationManager.translate("BATTLE_MERGE")
+	_clear_sel_btn.text = LocalizationManager.translate("BTN_DESELECT")
 	_reset_cam_btn.text = LocalizationManager.translate("BATTLE_RESET_CAM")
 	_ai_debug_btn.text = LocalizationManager.translate("BATTLE_AI_DEBUG")
 	_menu_btn.text = LocalizationManager.translate("BATTLE_MENU")
@@ -171,6 +182,12 @@ func _connect_signals() -> void:
 		NetworkManager.send_reroll_draft()
 	)
 	_merge_btn.pressed.connect(_on_merge_button_pressed)
+	_clear_sel_btn.pressed.connect(func() -> void:
+		AudioManager.play_cue("select")
+		_selected_card_idx = -1
+		_selected_unit_id = ""
+		_refresh_ui()
+	)
 	_ready_btn.pressed.connect(func() -> void:
 		AudioManager.play_cue("select")
 		NetworkManager.send_lock_deployment()
@@ -600,6 +617,16 @@ func _on_unit_press_started(unit_id: String, screen_pos: Vector2) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and (event as InputEventKey).keycode == KEY_ESCAPE:
+		if _help_overlay.visible:
+			_help_overlay.visible = false
+			return
+		if _phase == "PLANNING" and (_selected_card_idx >= 0 or not _selected_unit_id.is_empty()):
+			_selected_card_idx = -1
+			_selected_unit_id = ""
+			_refresh_ui()
+			return
+
 	if _phase != "PLANNING" or bool(_view.get("locked", false)):
 		if not _pending_drag_unit_id.is_empty() or not _active_drag_unit_id.is_empty():
 			_cancel_all_drags()
@@ -916,12 +943,18 @@ func _refresh_ui() -> void:
 	else:
 		GameTheme.style_button(_ready_btn, Color(0.10, 0.22, 0.20, 0.92), Color(0.24, 0.62, 0.50, 0.65), 10, 1, 12, 6)
 
+	var stackable_types := {}
+	for vu in _view.get("visible_units", []):
+		if str(vu.get("owner_side", "")) == _my_side and int(vu.get("tier", 1)) < 3:
+			stackable_types[str(vu.get("unit_type", "")).to_upper()] = true
+
 	var offer_val: Variant = _view.get("active_offer", null)
 	for i in 3:
 		if offer_val is Dictionary and not locked:
 			var opts: Array = offer_val.get("options", [])
 			if i < opts.size():
-				_draft_cards[i].set_offer(i, opts[i], i == _selected_card_idx)
+				var opt_type := str(opts[i].get("unit_type", "")).to_upper()
+				_draft_cards[i].set_offer(i, opts[i], i == _selected_card_idx, stackable_types.has(opt_type))
 				_draft_cards[i].disabled = false
 				_draft_cards[i].visible = true
 			else:
@@ -967,7 +1000,6 @@ func _refresh_ui() -> void:
 			var tier := int(su["tier"])
 			var spec := str(su.get("specialization", "NONE"))
 			var spec_tag := "" if spec == "NONE" else (" " + spec.substr(0, 3))
-			var trait_txt := LocalizationManager.translate("TRAIT_%s" % utype)
 			var stats_line := LocalizationManager.trf("UNIT_INSPECT_FMT", {
 				"unit": uname,
 				"tier": tier,
@@ -977,9 +1009,18 @@ func _refresh_ui() -> void:
 				"rng": int(su["attack_range"]),
 				"armor": int(su.get("armor", 0)),
 			})
-			var partner_id := _first_merge_partner_for(_selected_unit_id)
-			var hint_key := "UNIT_READY_MERGE_HINT" if not partner_id.is_empty() else "UNIT_MOVE_HINT"
-			_unit_info_lbl.text = "%s\n%s — %s" % [stats_line, trait_txt, LocalizationManager.translate(hint_key)]
+			_unit_info_lbl.text = stats_line
+			_unit_skill_lbl.text = LocalizationManager.trf("INSPECT_SKILL_FMT", {
+				"energy": int(su.get("energy", 0)),
+				"max_e": maxi(4, int(su.get("max_energy", 4))),
+				"skill": HeroCatalogUI.skill_name(utype),
+				"desc": HeroCatalogUI.skill_desc(utype),
+			})
+			_inspector_portrait.texture = HeroCatalogUI.portrait_texture(utype)
+			_inspector_portrait_box.visible = true
+			var u_col := GameTheme.role_color(utype)
+			GameTheme.style_panel(_inspector_portrait_box, Color(0.06, 0.11, 0.22, 0.96), Color(u_col.r, u_col.g, u_col.b, 0.90), 2, 8, 3, 3)
+			_clear_sel_btn.visible = true
 
 			range_origin = Vector2i(int(su["position"]["q"]), int(su["position"]["r"]))
 			range_val = int(su.get("attack_range", 1))
@@ -997,18 +1038,44 @@ func _refresh_ui() -> void:
 						partner_coords.append(Vector2i(int(pp["q"]), int(pp["r"])))
 		else:
 			_selected_unit_id = ""
-			_unit_info_lbl.text = LocalizationManager.translate("BATTLE_SELECT_UNIT_HINT")
-	else:
-		_unit_info_lbl.text = (
-			LocalizationManager.translate("UNIT_READY_MERGE_HINT")
-			if not pairs.is_empty()
-			else LocalizationManager.translate("BATTLE_SELECT_UNIT_HINT")
-		)
-		if _selected_card_idx >= 0 and _hovered_coord.x < 900 and HexGridUtility.is_in_deployment_zone(_hovered_coord, _my_side):
-			var cdef := _selected_card_dict()
-			if not cdef.is_empty():
+			_set_idle_inspector(pairs)
+	elif _selected_card_idx >= 0:
+		var cdef := _selected_card_dict()
+		if not cdef.is_empty():
+			var c_utype := str(cdef.get("unit_type", "GUARDIAN")).to_upper()
+			var c_uname := LocalizationManager.translate("UNIT_%s" % c_utype)
+			_unit_info_lbl.text = LocalizationManager.trf("UNIT_INSPECT_FMT", {
+				"unit": c_uname,
+				"tier": 1,
+				"spec": "",
+				"hp": int(cdef.get("max_hp", 0)),
+				"dmg": int(cdef.get("damage", 0)),
+				"rng": int(cdef.get("attack_range", 1)),
+				"armor": 0,
+			})
+			_unit_skill_lbl.text = LocalizationManager.trf("INSPECT_SKILL_FMT", {
+				"energy": 0,
+				"max_e": 4,
+				"skill": HeroCatalogUI.skill_name(c_utype),
+				"desc": HeroCatalogUI.skill_desc(c_utype),
+			})
+			_inspector_portrait.texture = HeroCatalogUI.portrait_texture(c_utype)
+			_inspector_portrait_box.visible = true
+			var c_col := GameTheme.role_color(c_utype)
+			GameTheme.style_panel(
+				_inspector_portrait_box,
+				Color(0.05 + c_col.r * 0.14, 0.08 + c_col.g * 0.14, 0.16 + c_col.b * 0.16, 0.96),
+				Color(1.0, 0.86, 0.30, 0.95),
+				2, 8, 3, 3
+			)
+			_clear_sel_btn.visible = true
+			if _hovered_coord.x < 900 and HexGridUtility.is_in_deployment_zone(_hovered_coord, _my_side):
 				range_origin = _hovered_coord
 				range_val = int(cdef.get("attack_range", 1))
+		else:
+			_set_idle_inspector(pairs)
+	else:
+		_set_idle_inspector(pairs)
 
 	var can_merge := (not locked) and (not pairs.is_empty())
 	_merge_btn.disabled = not can_merge
@@ -1037,6 +1104,18 @@ func _refresh_ui() -> void:
 		range_val,
 		stack_upgrade_coords
 	)
+
+
+func _set_idle_inspector(pairs: Array) -> void:
+	_inspector_portrait.texture = null
+	_inspector_portrait_box.visible = false
+	_clear_sel_btn.visible = false
+	_unit_info_lbl.text = (
+		LocalizationManager.translate("UNIT_READY_MERGE_HINT")
+		if not pairs.is_empty()
+		else LocalizationManager.translate("BATTLE_SELECT_UNIT_HINT")
+	)
+	_unit_skill_lbl.text = LocalizationManager.translate("INSPECT_IDLE_TIP")
 
 
 func _refresh_guide_banner() -> void:

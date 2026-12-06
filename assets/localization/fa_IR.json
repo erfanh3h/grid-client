@@ -263,6 +263,14 @@
 
   "CARD_STATS_COMPACT_FMT": "جان {hp} | آسیب {dmg} | برد {rng}",
   "CARD_TAP_HEX_HINT": "خانه آبی را لمس کنید",
+  "CARD_DROP_STACK_HINT": "روی قهرمان ★ رها کنید",
+  "CARD_UPGRADE_BADGE": "★ ارتقا!",
+  "CARD_STAT_HP": "♥ {hp}",
+  "CARD_STAT_DMG": "⚔ {dmg}",
+  "CARD_STAT_SPD": "⚡ {sec}ث",
+  "INSPECT_SKILL_FMT": "⚡ {energy}/{max_e}  •  {skill}: {desc}",
+  "INSPECT_IDLE_TIP": "یک کارت انتخاب کنید یا روی قهرمان‌های زمین بزنید تا مهارت و بردشان را ببینید.",
+  "BTN_DESELECT": "✕",
 
   "CMD_OVERDRIVE_SHORT": "اضافه‌بار",
   "CMD_FOCUS_FIRE_SHORT": "آتش متمرکز",

@@ -263,6 +263,14 @@
 
   "CARD_STATS_COMPACT_FMT": "HP {hp} | DMG {dmg} | RNG {rng}",
   "CARD_TAP_HEX_HINT": "TAP BLUE HEX",
+  "CARD_DROP_STACK_HINT": "DROP ON ★ HERO",
+  "CARD_UPGRADE_BADGE": "★ RANK UP",
+  "CARD_STAT_HP": "♥ {hp}",
+  "CARD_STAT_DMG": "⚔ {dmg}",
+  "CARD_STAT_SPD": "⚡ {sec}s",
+  "INSPECT_SKILL_FMT": "⚡ {energy}/{max_e}  •  {skill}: {desc}",
+  "INSPECT_IDLE_TIP": "Tap a hero card to deploy, or tap any hero on the board to inspect skills & range.",
+  "BTN_DESELECT": "✕",
 
   "CMD_OVERDRIVE_SHORT": "Overdrive",
   "CMD_FOCUS_FIRE_SHORT": "Focus Fire",

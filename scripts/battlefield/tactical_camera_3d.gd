@@ -3,7 +3,7 @@ extends Node3D
 ## Responsive mobile & desktop 3D camera rig framing all 37 hex tiles without clipping UI.
 
 const MIN_PITCH_DEG := -72.0
-const MAX_PITCH_DEG := -38.0
+const MAX_PITCH_DEG := -26.0
 const MIN_YAW_DEG := -45.0
 const MAX_YAW_DEG := 45.0
 const MIN_DISTANCE := 10.0
@@ -13,9 +13,9 @@ const MAX_DISTANCE := 34.0
 @onready var _camera: Camera3D = $PitchPivot/Camera3D
 
 var _target_yaw_deg: float = 0.0
-var _target_pitch_deg: float = -56.0
-var _target_distance: float = 19.2
-var _target_focus: Vector3 = Vector3(0.0, 0.0, 2.35)
+var _target_pitch_deg: float = -41.5
+var _target_distance: float = 19.6
+var _target_focus: Vector3 = Vector3(0.35, 0.20, 1.45)
 var _orbit_dragging: bool = false
 var _last_drag_pos: Vector2 = Vector2.ZERO
 var _touches: Dictionary = {}
@@ -38,18 +38,18 @@ func _update_responsive_framing() -> void:
 		return
 	var aspect := sz.x / sz.y
 	if aspect < 0.85:
-		# Portrait: frame all 9x9 sector columns (-4..+4) cleanly inside screen width
+		# Portrait: lower pitch frames all 9 columns + north citadel arch + painted sky horizon!
 		_camera.keep_aspect = Camera3D.KEEP_WIDTH
 		_camera.fov = 44.0
-		_target_distance = 20.8
-		_target_focus = Vector3(0.35, 0.0, 2.15)
-		_target_pitch_deg = -57.0
+		_target_distance = 19.8
+		_target_focus = Vector3(0.35, 0.25, 1.35)
+		_target_pitch_deg = -41.5
 	else:
 		_camera.keep_aspect = Camera3D.KEEP_HEIGHT
 		_camera.fov = 42.0
-		_target_distance = 16.0
-		_target_focus = Vector3(0.35, 0.0, 0.70)
-		_target_pitch_deg = -53.0
+		_target_distance = 15.0
+		_target_focus = Vector3(0.35, 0.15, 0.55)
+		_target_pitch_deg = -41.0
 
 
 func reset_view() -> void:

@@ -6,6 +6,26 @@ static var _cached_tile_mesh: ArrayMesh = null
 static var _cached_ring_meshes: Dictionary = {}
 static var _cached_crystal_mesh: ArrayMesh = null
 static var _cached_hex_slabs: Dictionary = {}
+static var _cached_stone_tex: NoiseTexture2D = null
+
+
+static func get_stone_grain_texture() -> NoiseTexture2D:
+	if _cached_stone_tex != null:
+		return _cached_stone_tex
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.08
+	noise.fractal_octaves = 3
+	var grad := Gradient.new()
+	grad.colors = PackedColorArray([Color(0.84, 0.86, 0.90), Color(1.0, 1.0, 1.0)])
+	var tex := NoiseTexture2D.new()
+	tex.width = 128
+	tex.height = 128
+	tex.seamless = true
+	tex.noise = noise
+	tex.color_ramp = grad
+	_cached_stone_tex = tex
+	return tex
 
 
 static func get_tile_mesh(radius: float = 0.94, height: float = 0.24) -> ArrayMesh:
@@ -37,8 +57,11 @@ static func get_tile_mesh(radius: float = 0.94, height: float = 0.24) -> ArrayMe
 	for i in 6:
 		var next := (i + 1) % 6
 		st.set_normal(Vector3.UP)
+		st.set_uv(Vector2(0.5, 0.5))
 		st.add_vertex(cap_center)
+		st.set_uv(Vector2(0.5 + verts_inner[i].x / (radius * 2.0), 0.5 + verts_inner[i].z / (radius * 2.0)))
 		st.add_vertex(verts_inner[i])
+		st.set_uv(Vector2(0.5 + verts_inner[next].x / (radius * 2.0), 0.5 + verts_inner[next].z / (radius * 2.0)))
 		st.add_vertex(verts_inner[next])
 
 	# Chamfered shoulder from inner cap down to outer lip
@@ -52,11 +75,17 @@ static func get_tile_mesh(radius: float = 0.94, height: float = 0.24) -> ArrayMe
 		if n.y < 0.0:
 			n = -n
 		st.set_normal(n)
+		st.set_uv(Vector2(0.15, 0.15))
 		st.add_vertex(a)
+		st.set_uv(Vector2(0.85, 0.15))
 		st.add_vertex(d)
+		st.set_uv(Vector2(0.85, 0.85))
 		st.add_vertex(c)
+		st.set_uv(Vector2(0.15, 0.15))
 		st.add_vertex(a)
+		st.set_uv(Vector2(0.85, 0.85))
 		st.add_vertex(c)
+		st.set_uv(Vector2(0.15, 0.85))
 		st.add_vertex(b)
 
 	# Side bevel walls
@@ -214,4 +243,16 @@ static func make_standard_material(
 		mat.emission_enabled = true
 		mat.emission = emission
 		mat.emission_energy_multiplier = emission_energy
+	return mat
+
+
+static func make_textured_tile_material(
+	albedo: Color,
+	roughness: float = 0.52,
+	metallic: float = 0.14,
+	emission: Color = Color.BLACK,
+	emission_energy: float = 0.0
+) -> StandardMaterial3D:
+	var mat := make_standard_material(albedo, roughness, metallic, emission, emission_energy)
+	mat.albedo_texture = get_stone_grain_texture()
 	return mat

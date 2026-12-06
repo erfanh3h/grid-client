@@ -50,18 +50,19 @@ layout_mode = 2
 
 [node name="TopHBox" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 7
 
 [node name="BackMenuBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 36)
+custom_minimum_size = Vector2(54, 34)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Menu"
 
 [node name="RoundLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.90, 0.45, 1)
 theme_override_font_sizes/font_size = 13
 text = "ROUND 1/5"
 
@@ -90,22 +91,22 @@ text = "●"
 
 [node name="HelpBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 text = "?"
 
 [node name="ResetCamBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(52, 36)
+custom_minimum_size = Vector2(48, 34)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Cam"
 
 [node name="AiDebugBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/TopBar/TopHBox"]
 unique_name_in_owner = true
 visible = false
-custom_minimum_size = Vector2(46, 36)
+custom_minimum_size = Vector2(44, 34)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "AI"
@@ -119,7 +120,7 @@ mouse_filter = 2
 unique_name_in_owner = true
 layout_mode = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "STEP 1: Pick a hero card below (0/3 picks this round)."
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -136,7 +137,7 @@ layout_mode = 2
 
 [node name="CombatVBox" type="VBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 7
 
 [node name="CombatScoreRow" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock/CombatVBox"]
 layout_mode = 2
@@ -151,7 +152,7 @@ text = "YOU 0"
 
 [node name="CombatScoreBar" type="ProgressBar" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock/CombatVBox/CombatScoreRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -219,10 +220,14 @@ text = "R"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="CombatLogLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock/CombatVBox"]
+[node name="CombatFeedBox" type="PanelContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock/CombatVBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.92, 1, 1)
+
+[node name="CombatLogLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/CombatDock/CombatVBox/CombatFeedBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.90, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 12
 text = "Battle engaged!"
 horizontal_alignment = 1
@@ -244,6 +249,7 @@ theme_override_constants/separation = 8
 [node name="SupplyLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/StatusRow"]
 unique_name_in_owner = true
 layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 theme_override_font_sizes/font_size = 13
 text = "Picks: 0/3  |  Board: 0/5"
 
@@ -275,14 +281,14 @@ color = Color(0.18, 0.25, 0.36, 1)
 
 [node name="RerollBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/StatusRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(106, 38)
+custom_minimum_size = Vector2(104, 38)
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "Reroll (1)"
 
 [node name="ReadyBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/StatusRow"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(126, 38)
+custom_minimum_size = Vector2(128, 38)
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 text = "Ready & Fight"
@@ -303,25 +309,64 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="InspectRow" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox"]
+[node name="InspectPanel" type="PanelContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="InspectRow" type="HBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="UnitInfoLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectRow"]
+[node name="InspectorPortraitBox" type="PanelContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel/InspectRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+
+[node name="InspectorPortrait" type="TextureRect" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel/InspectRow/InspectorPortraitBox"]
 unique_name_in_owner = true
 layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InspectTextCol" type="VBoxContainer" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel/InspectRow"]
+layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.84, 0.90, 0.98, 1)
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="UnitInfoLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel/InspectRow/InspectTextCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
 theme_override_font_sizes/font_size = 12
 text = "Select a unit to inspect stats"
 autowrap_mode = 2
 
-[node name="MergeBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectRow"]
+[node name="UnitSkillLabel" type="Label" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel/InspectRow/InspectTextCol"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(114, 38)
 layout_mode = 2
-disabled = true
+theme_override_colors/font_color = Color(0.66, 0.84, 0.98, 1)
+theme_override_font_sizes/font_size = 10
+text = "Tap a hero card to deploy, or tap any hero on the board to inspect skills & range."
+autowrap_mode = 2
+
+[node name="ClearSelBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel/InspectRow"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
 theme_override_font_sizes/font_size = 13
+text = "✕"
+
+[node name="MergeBtn" type="Button" parent="HUDLayer/RootControl/SafeMargin/LayoutVBox/PreparationDock/PrepVBox/InspectPanel/InspectRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 38)
+layout_mode = 2
+size_flags_vertical = 4
+disabled = true
+theme_override_font_sizes/font_size = 12
 text = "Merge Pair"
 
 [node name="BattleTransition" parent="HUDLayer/RootControl" instance=ExtResource("5_bt")]

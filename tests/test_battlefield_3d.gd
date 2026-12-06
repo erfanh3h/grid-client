@@ -26,35 +26,23 @@ func _process(_delta: float) -> bool:
 		quit(1)
 		return true
 
+	# Verify 3D arena environment nodes exist
+	var backdrop := _bf.get_node("BackdropRoot")
+	for req_env in ["CourtyardStoneDeck", "CitadelMoatWater", "OuterMeadowTerrace", "BastionTower_0", "GateLintel"]:
+		if backdrop.get_node_or_null(req_env) == null:
+			push_error("Missing 3D environment node: %s" % req_env)
+			_bf.free()
+			quit(1)
+			return true
+
+	# Verify all 6 articulated hero archetypes across tiers sync cleanly
 	_bf.sync_units([
-		{
-			"unit_id": "u_a1",
-			"owner_side": "A",
-			"unit_type": "GUARDIAN",
-			"tier": 2,
-			"specialization": "DEFENSIVE",
-			"position": {"q": -1, "r": -2},
-			"max_hp": 306,
-			"current_hp": 306,
-			"energy": 0,
-			"max_energy": 4,
-			"shield_hp": 0,
-			"alive": true,
-		},
-		{
-			"unit_id": "u_b1",
-			"owner_side": "B",
-			"unit_type": "RUNNER",
-			"tier": 1,
-			"specialization": "NONE",
-			"position": {"q": 0, "r": 2},
-			"max_hp": 80,
-			"current_hp": 80,
-			"energy": 1,
-			"max_energy": 4,
-			"shield_hp": 0,
-			"alive": true,
-		},
+		{"unit_id": "u_a1", "owner_side": "A", "unit_type": "GUARDIAN", "tier": 2, "specialization": "DEFENSIVE", "position": {"q": -1, "r": -2}, "max_hp": 306, "current_hp": 306, "energy": 0, "max_energy": 4, "shield_hp": 0, "alive": true},
+		{"unit_id": "u_a2", "owner_side": "A", "unit_type": "RANGER", "tier": 3, "specialization": "NONE", "position": {"q": 2, "r": -3}, "max_hp": 228, "current_hp": 228, "energy": 2, "max_energy": 4, "shield_hp": 0, "alive": true},
+		{"unit_id": "u_a3", "owner_side": "A", "unit_type": "ARTILLERY", "tier": 1, "specialization": "NONE", "position": {"q": -3, "r": 2}, "max_hp": 110, "current_hp": 110, "energy": 1, "max_energy": 4, "shield_hp": 0, "alive": true},
+		{"unit_id": "u_a4", "owner_side": "A", "unit_type": "RELAY", "tier": 2, "specialization": "NONE", "position": {"q": 1, "r": 2}, "max_hp": 192, "current_hp": 192, "energy": 3, "max_energy": 4, "shield_hp": 0, "alive": true},
+		{"unit_id": "u_b1", "owner_side": "B", "unit_type": "RUNNER", "tier": 1, "specialization": "NONE", "position": {"q": 0, "r": 2}, "max_hp": 80, "current_hp": 80, "energy": 1, "max_energy": 4, "shield_hp": 0, "alive": true},
+		{"unit_id": "u_b2", "owner_side": "B", "unit_type": "DISRUPTOR", "tier": 3, "specialization": "NONE", "position": {"q": 0, "r": 1}, "max_hp": 240, "current_hp": 240, "energy": 4, "max_energy": 4, "shield_hp": 0, "alive": true},
 	])
 	_bf.play_merge_fx_at(Vector2i(0, -2), "u_a1")
 	_bf.play_combat_event({

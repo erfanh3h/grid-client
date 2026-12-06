@@ -32,6 +32,8 @@ var _enemy_zone_lbl: Label3D
 var _merge_beam_mesh: BoxMesh
 var _merge_beams: Array[MeshInstance3D] = []
 var _link_pulse_phase: float = 0.0
+var _env_elapsed: float = 0.0
+var _env_refs: Dictionary = {}
 var _drag_ghost: UnitView3D = null
 var _drag_ring: MeshInstance3D = null
 var _drag_label: Label3D = null
@@ -67,18 +69,22 @@ func _ready() -> void:
 
 
 func _init_shared_materials() -> void:
-	# Bright stylized Daylight Courtyard Arena materials (9x9 checkerboard 3x3 sectors)
-	_mats["neutral"] = HexMeshFactory.make_standard_material(Color(0.76, 0.78, 0.73), 0.62, 0.06)
-	_mats["zone_yours"] = HexMeshFactory.make_standard_material(Color(0.28, 0.62, 0.96), 0.48, 0.08, Color(0.14, 0.48, 0.88), 0.18)
-	_mats["zone_enemy"] = HexMeshFactory.make_standard_material(Color(0.86, 0.34, 0.34), 0.50, 0.08, Color(0.64, 0.16, 0.18), 0.16)
-	_mats["zone_common"] = HexMeshFactory.make_standard_material(Color(0.92, 0.76, 0.32), 0.44, 0.12, Color(0.68, 0.50, 0.12), 0.22)
-	_mats["obj_tile"] = HexMeshFactory.make_standard_material(Color(0.86, 0.74, 0.38), 0.45, 0.14, Color(0.45, 0.36, 0.12), 0.14)
+	# Rich carved-stone checkerboard materials for the 9x9 sector arena
+	_mats["neutral"] = HexMeshFactory.make_textured_tile_material(Color(0.70, 0.72, 0.74), 0.56, 0.08)
+	_mats["zone_yours_a"] = HexMeshFactory.make_textured_tile_material(Color(0.20, 0.48, 0.84), 0.44, 0.14, Color(0.10, 0.36, 0.78), 0.14)
+	_mats["zone_yours_b"] = HexMeshFactory.make_textured_tile_material(Color(0.16, 0.40, 0.72), 0.46, 0.14, Color(0.08, 0.30, 0.66), 0.10)
+	_mats["zone_enemy_a"] = HexMeshFactory.make_textured_tile_material(Color(0.72, 0.24, 0.28), 0.46, 0.12, Color(0.55, 0.12, 0.16), 0.12)
+	_mats["zone_enemy_b"] = HexMeshFactory.make_textured_tile_material(Color(0.60, 0.20, 0.24), 0.48, 0.12, Color(0.45, 0.10, 0.14), 0.09)
+	_mats["zone_common_a"] = HexMeshFactory.make_textured_tile_material(Color(0.90, 0.74, 0.34), 0.38, 0.20, Color(0.72, 0.54, 0.14), 0.18)
+	_mats["zone_common_b"] = HexMeshFactory.make_textured_tile_material(Color(0.80, 0.64, 0.28), 0.40, 0.20, Color(0.60, 0.44, 0.10), 0.14)
+	_mats["obj_tile"] = HexMeshFactory.make_textured_tile_material(Color(0.88, 0.74, 0.36), 0.40, 0.20, Color(0.48, 0.36, 0.12), 0.16)
 
-	_mats["arena_base"] = HexMeshFactory.make_standard_material(Color(0.20, 0.38, 0.26), 0.80, 0.04)
-	_mats["arena_rim"] = HexMeshFactory.make_standard_material(Color(0.88, 0.78, 0.54), 0.38, 0.18, Color(0.36, 0.28, 0.14), 0.14)
-	_mats["sector_pad_yours"] = HexMeshFactory.make_standard_material(Color(0.12, 0.32, 0.62), 0.44, 0.15, Color(0.16, 0.52, 0.96), 0.38)
-	_mats["sector_pad_enemy"] = HexMeshFactory.make_standard_material(Color(0.56, 0.16, 0.20), 0.44, 0.15, Color(0.92, 0.26, 0.30), 0.34)
-	_mats["sector_pad_common"] = HexMeshFactory.make_standard_material(Color(0.68, 0.52, 0.14), 0.36, 0.24, Color(1.0, 0.80, 0.22), 0.52)
+	_mats["sector_pad_yours"] = HexMeshFactory.make_standard_material(Color(0.12, 0.22, 0.38), 0.58, 0.24, Color(0.12, 0.46, 0.90), 0.20)
+	_mats["sector_pad_enemy"] = HexMeshFactory.make_standard_material(Color(0.32, 0.12, 0.16), 0.58, 0.24, Color(0.82, 0.20, 0.24), 0.18)
+	_mats["sector_pad_common"] = HexMeshFactory.make_standard_material(Color(0.42, 0.32, 0.14), 0.44, 0.32, Color(0.92, 0.72, 0.20), 0.28)
+	_mats["sector_trim_yours"] = HexMeshFactory.make_standard_material(Color(0.24, 0.78, 1.0), 0.24, 0.40, Color(0.18, 0.72, 1.0), 0.90)
+	_mats["sector_trim_enemy"] = HexMeshFactory.make_standard_material(Color(0.96, 0.32, 0.36), 0.24, 0.40, Color(0.92, 0.26, 0.30), 0.85)
+	_mats["sector_trim_common"] = HexMeshFactory.make_standard_material(Color(1.0, 0.86, 0.30), 0.20, 0.45, Color(1.0, 0.80, 0.24), 1.05)
 	_mats["zone_strip_yours"] = HexMeshFactory.make_standard_material(Color(0.18, 0.72, 1.0), 0.25, 0.15, Color(0.16, 0.66, 1.0), 0.95)
 	_mats["zone_strip_enemy"] = HexMeshFactory.make_standard_material(Color(0.96, 0.30, 0.32), 0.25, 0.15, Color(0.92, 0.26, 0.28), 0.90)
 
@@ -87,53 +93,41 @@ func _init_shared_materials() -> void:
 	_mats["obj_enemy"] = HexMeshFactory.make_standard_material(Color(1.0, 0.34, 0.38), 0.25, 0.25, Color(1.0, 0.28, 0.32), 1.35)
 	_mats["obj_contested"] = HexMeshFactory.make_standard_material(Color(1.0, 0.56, 0.14), 0.25, 0.25, Color(1.0, 0.50, 0.10), 1.55)
 
-	_mats["hl_zone_idle"] = HexMeshFactory.make_standard_material(Color(0.20, 0.62, 0.98), 0.25, 0.0, Color(0.16, 0.58, 0.94), 0.70)
-	_mats["hl_valid"] = HexMeshFactory.make_standard_material(Color(0.24, 0.88, 1.0), 0.2, 0.0, Color(0.20, 0.84, 1.0), 1.45)
-	_mats["hl_select"] = HexMeshFactory.make_standard_material(Color(1.0, 0.90, 0.24), 0.2, 0.0, Color(1.0, 0.86, 0.18), 1.65)
-	_mats["hl_merge"] = HexMeshFactory.make_standard_material(Color(0.20, 0.96, 0.52), 0.2, 0.0, Color(0.16, 0.92, 0.48), 1.75)
+	_mats["hl_zone_idle"] = HexMeshFactory.make_standard_material(Color(0.24, 0.68, 1.0), 0.25, 0.0, Color(0.20, 0.64, 0.98), 0.75)
+	_mats["hl_valid"] = HexMeshFactory.make_standard_material(Color(0.28, 0.92, 1.0), 0.2, 0.0, Color(0.24, 0.88, 1.0), 1.50)
+	_mats["hl_select"] = HexMeshFactory.make_standard_material(Color(1.0, 0.90, 0.24), 0.2, 0.0, Color(1.0, 0.86, 0.18), 1.70)
+	_mats["hl_merge"] = HexMeshFactory.make_standard_material(Color(0.22, 0.98, 0.54), 0.2, 0.0, Color(0.18, 0.94, 0.50), 1.80)
 	_mats["hl_occupied"] = HexMeshFactory.make_standard_material(Color(0.54, 0.66, 0.80), 0.3, 0.0, Color(0.36, 0.48, 0.64), 0.42)
-	_mats["hl_range"] = HexMeshFactory.make_standard_material(Color(1.0, 0.74, 0.22), 0.25, 0.0, Color(0.95, 0.66, 0.16), 0.95)
+	_mats["hl_range"] = HexMeshFactory.make_standard_material(Color(1.0, 0.74, 0.22), 0.25, 0.0, Color(0.95, 0.66, 0.16), 1.05)
 	_mats["merge_beam"] = HexMeshFactory.make_standard_material(Color(0.22, 0.96, 0.54), 0.2, 0.0, Color(0.18, 0.94, 0.50), 1.7)
 
 
 func _build_arena_backdrop() -> void:
-	# Grassy courtyard plinth and carved sandstone stage beneath the 9x9 sector grid
-	var stage_mesh := BoxMesh.new()
-	stage_mesh.size = Vector3(14.4, 0.30, 12.2)
-	var base_inst := MeshInstance3D.new()
-	base_inst.mesh = stage_mesh
-	base_inst.material_override = _mats["arena_base"]
-	base_inst.position = Vector3(0.35, -0.26, 0.0)
-	base_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_backdrop_root.add_child(base_inst)
+	var cfg := get_node_or_null("/root/AppConfig")
+	var q_tier := int(cfg.quality_tier) if (cfg != null and "quality_tier" in cfg) else 1
+	_env_refs = ArenaEnvironmentBuilder.build_environment(_backdrop_root, _my_side, q_tier)
 
-	# Carved sandstone border frame
-	var rim_mesh := BoxMesh.new()
-	rim_mesh.size = Vector3(14.8, 0.14, 12.6)
-	var rim_inst := MeshInstance3D.new()
-	rim_inst.mesh = rim_mesh
-	rim_inst.material_override = _mats["arena_rim"]
-	rim_inst.position = Vector3(0.35, -0.34, 0.0)
-	rim_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_backdrop_root.add_child(rim_inst)
-
-	# Floating 3D Sector Legends (Blue = Your 4 Sectors + Gold = Common, Red = Enemy 4 Sectors)
+	# Carved stone zone markers cleanly positioned above front & back thresholds
 	_your_zone_lbl = Label3D.new()
-	_your_zone_lbl.position = Vector3(0.35, 0.22, 6.25)
+	_your_zone_lbl.position = Vector3(0.35, 0.48, 6.26)
 	_your_zone_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_your_zone_lbl.pixel_size = 0.012
-	_your_zone_lbl.font_size = 32
-	_your_zone_lbl.outline_size = 7
-	_your_zone_lbl.modulate = Color(0.45, 0.88, 1.0)
+	_your_zone_lbl.no_depth_test = true
+	_your_zone_lbl.render_priority = 4
+	_your_zone_lbl.pixel_size = 0.009
+	_your_zone_lbl.font_size = 30
+	_your_zone_lbl.outline_size = 8
+	_your_zone_lbl.modulate = Color(0.52, 0.92, 1.0)
 	_backdrop_root.add_child(_your_zone_lbl)
 
 	_enemy_zone_lbl = Label3D.new()
-	_enemy_zone_lbl.position = Vector3(0.35, 0.22, -6.25)
+	_enemy_zone_lbl.position = Vector3(0.35, 0.92, -6.95)
 	_enemy_zone_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_enemy_zone_lbl.pixel_size = 0.012
-	_enemy_zone_lbl.font_size = 32
-	_enemy_zone_lbl.outline_size = 7
-	_enemy_zone_lbl.modulate = Color(1.0, 0.45, 0.48)
+	_enemy_zone_lbl.no_depth_test = true
+	_enemy_zone_lbl.render_priority = 4
+	_enemy_zone_lbl.pixel_size = 0.0085
+	_enemy_zone_lbl.font_size = 28
+	_enemy_zone_lbl.outline_size = 8
+	_enemy_zone_lbl.modulate = Color(1.0, 0.52, 0.52)
 	_backdrop_root.add_child(_enemy_zone_lbl)
 
 	_merge_beam_mesh = BoxMesh.new()
@@ -142,7 +136,7 @@ func _build_arena_backdrop() -> void:
 
 
 func _build_sector_bases() -> void:
-	# Dedicated carved 3x3 sector plinths beneath the 9 pockets (4 Blue + 4 Red + 1 Gold Common)
+	# Dedicated carved 3x3 sector plinths with crisp inlaid metallic trim borders
 	for sx in 3:
 		for sy in 3:
 			var sec := Vector2i(sx, sy)
@@ -164,15 +158,28 @@ func _build_sector_bases() -> void:
 					max_z = maxf(max_z, wp.z)
 					center_sum += wp
 					count += 1
+			var pad_w := (max_x - min_x) + 1.06
+			var pad_d := (max_z - min_z) + 1.06
+			var pad_center := Vector3(center_sum.x / float(count), -0.10, center_sum.z / float(count))
+
+			var rim_mesh := BoxMesh.new()
+			rim_mesh.size = Vector3(pad_w + 0.09, 0.08, pad_d + 0.09)
+			var rim := MeshInstance3D.new()
+			rim.mesh = rim_mesh
+			rim.position = pad_center + Vector3(0.0, -0.025, 0.0)
+			rim.material_override = _sector_trim_material(sec)
+			rim.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_backdrop_root.add_child(rim)
+
 			var pad_mesh := BoxMesh.new()
-			pad_mesh.size = Vector3((max_x - min_x) + 1.06, 0.11, (max_z - min_z) + 1.06)
+			pad_mesh.size = Vector3(pad_w, 0.11, pad_d)
 			var pad := MeshInstance3D.new()
 			pad.mesh = pad_mesh
-			pad.position = Vector3(center_sum.x / float(count), -0.105, center_sum.z / float(count))
+			pad.position = pad_center
 			pad.material_override = _sector_pad_material(sec)
 			pad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			_backdrop_root.add_child(pad)
-			_sector_pads[sec] = pad
+			_sector_pads[sec] = {"pad": pad, "rim": rim}
 
 
 func _sector_pad_material(sec: Vector2i) -> StandardMaterial3D:
@@ -180,6 +187,13 @@ func _sector_pad_material(sec: Vector2i) -> StandardMaterial3D:
 		return _mats["sector_pad_common"]
 	var sec_owner := "A" if ((sec.x == 0 or sec.x == 2) and (sec.y == 0 or sec.y == 2)) else "B"
 	return _mats["sector_pad_yours"] if sec_owner == _my_side else _mats["sector_pad_enemy"]
+
+
+func _sector_trim_material(sec: Vector2i) -> StandardMaterial3D:
+	if sec == Vector2i(1, 1):
+		return _mats["sector_trim_common"]
+	var sec_owner := "A" if ((sec.x == 0 or sec.x == 2) and (sec.y == 0 or sec.y == 2)) else "B"
+	return _mats["sector_trim_yours"] if sec_owner == _my_side else _mats["sector_trim_enemy"]
 
 
 func _refresh_zone_labels() -> void:
@@ -231,19 +245,23 @@ func _refresh_tile_layout_and_materials() -> void:
 		tile.position = coord_to_world_3d(coord, 0.0)
 		tile.set_base_material(_base_material_for_coord(coord))
 	for sec in _sector_pads.keys():
-		var pad: MeshInstance3D = _sector_pads[sec]
-		pad.material_override = _sector_pad_material(sec)
+		var entry: Dictionary = _sector_pads[sec]
+		(entry["pad"] as MeshInstance3D).material_override = _sector_pad_material(sec)
+		(entry["rim"] as MeshInstance3D).material_override = _sector_trim_material(sec)
+	ArenaEnvironmentBuilder.update_team_banners(_env_refs, _my_side)
 
 
 func _base_material_for_coord(coord: Vector2i) -> StandardMaterial3D:
 	if _objectives_enabled and not HexGridUtility.get_objective_id(coord).is_empty():
 		return _mats["obj_tile"]
+	var off := HexGridUtility.to_offset(coord)
+	var alt := ((off.x + off.y) & 1) == 0
 	var owner := HexGridUtility.get_sector_owner(coord)
 	if owner == "COMMON":
-		return _mats["zone_common"]
+		return _mats["zone_common_a" if alt else "zone_common_b"]
 	if owner == _my_side:
-		return _mats["zone_yours"]
-	return _mats["zone_enemy"]
+		return _mats["zone_yours_a" if alt else "zone_yours_b"]
+	return _mats["zone_enemy_a" if alt else "zone_enemy_b"]
 
 
 func set_objectives_enabled(enabled: bool) -> void:
@@ -294,11 +312,11 @@ func sync_units(units_data: Array) -> void:
 		var is_friendly := (str(u.get("owner_side", "A")) == _my_side)
 		if _units.has(uid):
 			var view: UnitView3D = _units[uid]
-			view.scale = Vector3.ONE * 0.84
+			view.scale = Vector3.ONE * 0.94
 			view.setup_from_dict(u, world_pos, is_friendly)
 		else:
 			var view: UnitView3D = UNIT_SCENE.instantiate()
-			view.scale = Vector3.ONE * 0.84
+			view.scale = Vector3.ONE * 0.94
 			_units_root.add_child(view)
 			view.setup_from_dict(u, world_pos, is_friendly)
 			view.unit_clicked.connect(func(clicked_id: String) -> void: unit_selected.emit(clicked_id))
@@ -416,12 +434,14 @@ func _update_merge_beams(mergeable_pairs: Array) -> void:
 
 
 func _process(delta: float) -> void:
+	_env_elapsed += delta
 	_link_pulse_phase += delta * 5.0
 	var pulse := 0.85 + 0.25 * sin(_link_pulse_phase)
 	for b in _merge_beams:
 		if b.visible:
 			b.scale.x = pulse
 			b.scale.y = pulse
+	ArenaEnvironmentBuilder.animate_environment(_env_refs, _env_elapsed, delta)
 
 
 func set_unit_dimmed(unit_id: String, dimmed: bool) -> void:
@@ -557,8 +577,9 @@ func play_combat_event(ev: Dictionary) -> void:
 				if payload.has("attacker_energy"):
 					atk_u.set_energy_visual(int(payload.get("attacker_energy", 0)), int(payload.get("attacker_max_energy", -1)))
 				atk_u.play_attack(trg_u.position)
-				_effect_pool.spawn_attack_fx(atk_u.position, trg_u.position, str(payload.get("attack_type", "PHYSICAL")))
-				_play_cue("attack")
+				var atk_utype := str(atk_u.unit_data.get("unit_type", "GUARDIAN")).to_upper()
+				_effect_pool.spawn_unit_attack_fx(atk_u.position, trg_u.position, atk_utype, str(payload.get("attack_type", "PHYSICAL")))
+				_play_cue("attack_" + atk_utype.to_lower() if atk_utype in ["GUARDIAN", "RUNNER", "RANGER", "ARTILLERY", "RELAY", "DISRUPTOR"] else "attack")
 		"SkillCast":
 			var uid := str(payload.get("unit_id", ""))
 			var tid := str(payload.get("target_id", ""))

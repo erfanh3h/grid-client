@@ -61,15 +61,29 @@ func _ready() -> void:
 	var merge_btn: Button = scene.get_node("%MergeBtn")
 	assert(not merge_btn.disabled, "Merge button must enable automatically when mergeable pair exists")
 
+	# Verify all 6 troop shop portraits load and DraftCard shows portrait + stack upgrade badge
+	for ut in ["GUARDIAN", "RUNNER", "RANGER", "ARTILLERY", "RELAY", "DISRUPTOR"]:
+		assert(HeroCatalogUI.portrait_texture(ut) != null, "Portrait texture missing for %s" % ut)
+	var card0 := scene.get_node("%DraftCard0")
+	assert((card0.get_node("%PortraitTexture") as TextureRect).texture != null, "DraftCard0 must display troop portrait")
+	assert((card0.get_node("%UpgradeBadge") as Control).visible, "Guardian card must show Rank Up badge when Guardian exists on board")
+	var card1 := scene.get_node("%DraftCard1")
+	assert(not (card1.get_node("%UpgradeBadge") as Control).visible, "Ranger card should not show Rank Up badge")
+
 	# Select Guardian card -> banner must guide player to tap blue hex or GOLD matching hero
 	scene.call("_on_draft_card_chosen", 0)
 	assert("GOLD" in guide_lbl.text, "Expected stack rank-up prompt after selecting matching card, got: %s" % guide_lbl.text)
+	assert((scene.get_node("%ClearSelBtn") as Control).visible, "Clear button must show when card is selected")
 
-	# Deselect card, then select unit -> inspect text updates & range highlights apply
+	# Deselect card, then select unit -> inspect text, portrait & skill update
 	scene.call("_on_draft_card_chosen", 0)
 	scene.call("_on_unit_selected", "u_g1")
 	var info_lbl: Label = scene.get_node("%UnitInfoLabel")
 	assert("Guardian" in info_lbl.text, "Expected Guardian in inspector, got: %s" % info_lbl.text)
+	assert("Aegis Shield" in (scene.get_node("%UnitSkillLabel") as Label).text, "Expected Guardian skill in inspector")
+	assert((scene.get_node("%InspectorPortrait") as TextureRect).texture != null, "Inspector must show selected hero portrait")
+	(scene.get_node("%ClearSelBtn") as Button).emit_signal("pressed")
+	assert(not (scene.get_node("%ClearSelBtn") as Control).visible, "Clear button must hide after clearing selection")
 
 	# Verify Battlefield3D world <-> axial coordinate roundtrip & drag ghost preview
 	var bf: Battlefield3D = scene.get_node("Battlefield3D")
