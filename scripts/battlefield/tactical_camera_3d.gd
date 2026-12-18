@@ -1,22 +1,22 @@
 class_name TacticalCamera3D
 extends Node3D
-## Responsive mobile & desktop 3D camera rig framing all 37 hex tiles without clipping UI.
+## Fixed 2.5D angled tactical camera framing all 9 separated 3x3 sectors with zoom & pan (no camera orbit/rotation).
 
-const MIN_PITCH_DEG := -72.0
-const MAX_PITCH_DEG := -26.0
-const MIN_YAW_DEG := -45.0
-const MAX_YAW_DEG := 45.0
-const MIN_DISTANCE := 10.0
-const MAX_DISTANCE := 34.0
+const FIXED_PITCH_DEG := -56.0
+const FIXED_YAW_DEG := 0.0
+const MIN_DISTANCE := 9.5
+const MAX_DISTANCE := 28.0
+const MAX_PAN_X := 5.5
+const MAX_PAN_Z := 5.0
 
 @onready var _pitch_node: Node3D = $PitchPivot
 @onready var _camera: Camera3D = $PitchPivot/Camera3D
 
-var _target_yaw_deg: float = 0.0
-var _target_pitch_deg: float = -41.5
-var _target_distance: float = 19.6
-var _target_focus: Vector3 = Vector3(0.35, 0.20, 1.45)
-var _orbit_dragging: bool = false
+var _default_distance: float = 17.5
+var _default_focus: Vector3 = Vector3(0.35, 0.0, 0.65)
+var _target_distance: float = 17.5
+var _target_focus: Vector3 = Vector3(0.35, 0.0, 0.65)
+var _pan_dragging: bool = false
 var _last_drag_pos: Vector2 = Vector2.ZERO
 var _touches: Dictionary = {}
 var _prev_pinch_dist: float = 0.0
@@ -38,23 +38,37 @@ func _update_responsive_framing() -> void:
 		return
 	var aspect := sz.x / sz.y
 	if aspect < 0.85:
-		# Portrait: lower pitch frames all 9 columns + north citadel arch + painted sky horizon!
 		_camera.keep_aspect = Camera3D.KEEP_WIDTH
-		_camera.fov = 44.0
-		_target_distance = 19.8
-		_target_focus = Vector3(0.35, 0.25, 1.35)
-		_target_pitch_deg = -41.5
+		_camera.fov = 42.0
+		_default_distance = 19.2
+		_default_focus = Vector3(0.35, 0.0, 0.95)
 	else:
 		_camera.keep_aspect = Camera3D.KEEP_HEIGHT
-		_camera.fov = 42.0
-		_target_distance = 15.0
-		_target_focus = Vector3(0.35, 0.15, 0.55)
-		_target_pitch_deg = -41.0
+		_camera.fov = 40.0
+		_default_distance = 15.8
+		_default_focus = Vector3(0.35, 0.0, 0.45)
+	_target_distance = clampf(_target_distance, MIN_DISTANCE, MAX_DISTANCE)
+	if absf(_target_distance - _default_distance) < 0.5:
+		_target_distance = _default_distance
+		_target_focus = _default_focus
 
 
 func reset_view() -> void:
-	_target_yaw_deg = 0.0
 	_update_responsive_framing()
+	_target_distance = _default_distance
+	_target_focus = _default_focus
+
+
+func zoom_by(factor: float) -> void:
+	_target_distance = clampf(_target_distance * factor, MIN_DISTANCE, MAX_DISTANCE)
+	if _target_distance >= _default_distance * 0.96:
+		_target_focus = _target_focus.lerp(_default_focus, 0.5)
+
+
+func get_zoom_percent() -> int:
+	if _target_distance <= 0.01:
+		return 100
+	return int(round((_default_distance / _target_distance) * 100.0))
 
 
 func add_shake(amount: float) -> void:
@@ -63,21 +77,21 @@ func add_shake(amount: float) -> void:
 
 func _apply_immediate() -> void:
 	position = _target_focus
-	rotation_degrees.y = _target_yaw_deg
-	_pitch_node.rotation_degrees.x = _target_pitch_deg
+	rotation_degrees.y = FIXED_YAW_DEG
+	_pitch_node.rotation_degrees.x = FIXED_PITCH_DEG
 	_camera.position = Vector3(0.0, 0.0, _target_distance)
 
 
 func _process(delta: float) -> void:
-	var t := clampf(delta * 8.0, 0.0, 1.0)
+	var t := clampf(delta * 10.0, 0.0, 1.0)
 	position = position.lerp(_target_focus, t)
-	rotation_degrees.y = lerpf(rotation_degrees.y, _target_yaw_deg, t)
-	_pitch_node.rotation_degrees.x = lerpf(_pitch_node.rotation_degrees.x, _target_pitch_deg, t)
+	rotation_degrees.y = FIXED_YAW_DEG
+	_pitch_node.rotation_degrees.x = FIXED_PITCH_DEG
 	_camera.position.z = lerpf(_camera.position.z, _target_distance, t)
 
 	if _shake_trauma > 0.001:
 		_shake_trauma = maxf(0.0, _shake_trauma - delta * 2.8)
-		var mag := _shake_trauma * _shake_trauma * 0.22
+		var mag := _shake_trauma * _shake_trauma * 0.16
 		_camera.position.x = randf_range(-mag, mag)
 		_camera.position.y = randf_range(-mag, mag)
 	else:
@@ -89,18 +103,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
-			_target_distance = clampf(_target_distance - 0.9, MIN_DISTANCE, MAX_DISTANCE)
+			zoom_by(0.90)
 		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
-			_target_distance = clampf(_target_distance + 0.9, MIN_DISTANCE, MAX_DISTANCE)
-		elif mb.button_index == MOUSE_BUTTON_RIGHT:
-			_orbit_dragging = mb.pressed
+			zoom_by(1.11)
+		elif mb.button_index == MOUSE_BUTTON_RIGHT or mb.button_index == MOUSE_BUTTON_MIDDLE:
+			_pan_dragging = mb.pressed
 			_last_drag_pos = mb.position
-	elif event is InputEventMouseMotion and _orbit_dragging:
+	elif event is InputEventMouseMotion and _pan_dragging:
 		var mm := event as InputEventMouseMotion
 		var d: Vector2 = mm.position - _last_drag_pos
 		_last_drag_pos = mm.position
-		_target_yaw_deg = clampf(_target_yaw_deg - d.x * 0.22, MIN_YAW_DEG, MAX_YAW_DEG)
-		_target_pitch_deg = clampf(_target_pitch_deg - d.y * 0.18, MIN_PITCH_DEG, MAX_PITCH_DEG)
+		var pan_scale := _target_distance * 0.0016
+		_target_focus.x = clampf(_target_focus.x - d.x * pan_scale, _default_focus.x - MAX_PAN_X, _default_focus.x + MAX_PAN_X)
+		_target_focus.z = clampf(_target_focus.z - d.y * pan_scale, _default_focus.z - MAX_PAN_Z, _default_focus.z + MAX_PAN_Z)
 	elif event is InputEventScreenTouch:
 		var st := event as InputEventScreenTouch
 		if st.pressed:
@@ -114,15 +129,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _touches.size() == 2:
 			var pts := _touches.values()
 			var dist: float = (pts[0] as Vector2).distance_to(pts[1] as Vector2)
-			if _prev_pinch_dist > 0.0:
-				var delta_dist: float = dist - _prev_pinch_dist
-				_target_distance = clampf(_target_distance - delta_dist * 0.03, MIN_DISTANCE, MAX_DISTANCE)
+			if _prev_pinch_dist > 0.0 and dist > 1.0:
+				zoom_by(_prev_pinch_dist / dist)
 			_prev_pinch_dist = dist
 	elif event is InputEventKey and event.pressed:
 		var ke := event as InputEventKey
-		if ke.keycode == KEY_Q:
-			_target_yaw_deg = clampf(_target_yaw_deg + 8.0, MIN_YAW_DEG, MAX_YAW_DEG)
-		elif ke.keycode == KEY_E:
-			_target_yaw_deg = clampf(_target_yaw_deg - 8.0, MIN_YAW_DEG, MAX_YAW_DEG)
-		elif ke.keycode == KEY_R:
+		if ke.keycode == KEY_R:
 			reset_view()
+		elif ke.keycode == KEY_EQUAL or ke.keycode == KEY_KP_ADD:
+			zoom_by(0.88)
+		elif ke.keycode == KEY_MINUS or ke.keycode == KEY_KP_SUBTRACT:
+			zoom_by(1.14)

@@ -46,7 +46,7 @@ func _on_start_battle_pressed() -> void:
 		"player_a_id": "player_a",
 		"player_b_id": "player_b",
 		"tick_ms": 250,
-		"max_ticks": 180,
+		"max_ticks": 90,
 		"battle_seed": "combat-demo-%d" % Time.get_ticks_msec(),
 		"auto_run": true,
 	})

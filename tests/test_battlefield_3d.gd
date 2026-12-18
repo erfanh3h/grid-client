@@ -26,11 +26,20 @@ func _process(_delta: float) -> bool:
 		quit(1)
 		return true
 
-	# Verify 3D arena environment nodes exist
+	# Verify 2.5D arena tabletop deck nodes exist
 	var backdrop := _bf.get_node("BackdropRoot")
-	for req_env in ["CourtyardStoneDeck", "CitadelMoatWater", "OuterMeadowTerrace", "BastionTower_0", "GateLintel"]:
+	for req_env in ["CourtyardStoneDeck", "CourtyardGoldTrim"]:
 		if backdrop.get_node_or_null(req_env) == null:
-			push_error("Missing 3D environment node: %s" % req_env)
+			push_error("Missing 2.5D tabletop node: %s" % req_env)
+			_bf.free()
+			quit(1)
+			return true
+
+	# Verify separated 9 sectors world <-> axial roundtrip
+	for c in [Vector2i(0, -2), Vector2i(-1, -2), Vector2i(2, -3), Vector2i(0, 0), Vector2i(-2, 0)]:
+		var wp := _bf.coord_to_world_3d(c, 0.0)
+		if _bf.world_3d_to_coord(wp) != c:
+			push_error("Separated-sector 3D roundtrip failed for %s" % str(c))
 			_bf.free()
 			quit(1)
 			return true

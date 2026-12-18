@@ -85,7 +85,7 @@ func _ready() -> void:
 	(scene.get_node("%ClearSelBtn") as Button).emit_signal("pressed")
 	assert(not (scene.get_node("%ClearSelBtn") as Control).visible, "Clear button must hide after clearing selection")
 
-	# Verify Battlefield3D world <-> axial coordinate roundtrip & drag ghost preview
+	# Verify 2.5D Battlefield3D world <-> axial coordinate roundtrip & drag ghost preview
 	var bf: Battlefield3D = scene.get_node("Battlefield3D")
 	for c in [Vector2i(0, -2), Vector2i(-1, -2), Vector2i(2, -3), Vector2i(0, 0), Vector2i(-2, 0)]:
 		var wp := bf.coord_to_world_3d(c, 0.14)
@@ -108,17 +108,17 @@ func _ready() -> void:
 		"phase": "BATTLE",
 		"battle_snapshot": {
 			"tick": 0,
-			"max_ticks": 180,
+			"max_ticks": 90,
 			"units": [
 				{
 					"unit_id": "u_g1", "owner_side": "A", "unit_type": "GUARDIAN", "tier": 3,
 					"specialization": "NONE", "position": {"q": 0, "r": -2},
-					"max_hp": 432, "current_hp": 432, "energy": 0, "max_energy": 4, "shield_hp": 0, "alive": true,
+					"max_hp": 432, "current_hp": 432, "attack_range": 1, "energy": 0, "max_energy": 4, "shield_hp": 0, "alive": true,
 				},
 				{
 					"unit_id": "u_b1", "owner_side": "B", "unit_type": "RUNNER", "tier": 1,
 					"specialization": "NONE", "position": {"q": 0, "r": 2},
-					"max_hp": 80, "current_hp": 80, "energy": 0, "max_energy": 4, "shield_hp": 0, "alive": true,
+					"max_hp": 80, "current_hp": 80, "attack_range": 2, "energy": 0, "max_energy": 4, "shield_hp": 0, "alive": true,
 				},
 			],
 		},
@@ -126,6 +126,12 @@ func _ready() -> void:
 	assert(not help_overlay.visible, "Help overlay should auto-hide when battle starts")
 	assert(scene.get_node("%CombatDock").visible, "CombatDock must be visible in BATTLE phase")
 	assert(not scene.get_node("%ObjectiveStatusRow").visible, "Objective row must be hidden in pure elimination mode")
+
+	# Verify tapping any unit during battle shows its attack range
+	scene.call("_on_unit_selected", "u_b1")
+	assert(bf._combat_range_val == 2 and bf._selected_combat_unit_id == "u_b1", "Tapping enemy unit must show attack range")
+	scene.call("_on_tile_selected", Vector2i(0, 0))
+	assert(bf._combat_range_val == 0, "Tapping empty tile must clear attack range preview")
 
 	scene.call("_on_battle_event_batch", [
 		{"tick": 4, "event_type": "SkillCast", "payload": {"unit_id": "u_g1", "unit_type": "GUARDIAN", "skill_name": "AEGIS_BULWARK", "target_id": "u_g1", "affected_ids": ["u_g1"], "energy": 0, "max_energy": 4, "shield_hp": 108}},

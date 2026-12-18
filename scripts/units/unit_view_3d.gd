@@ -35,7 +35,10 @@ func _ready() -> void:
 	_selection_ring.visible = false
 
 	_team_base_ring.mesh = HexMeshFactory.get_ring_mesh(0.40, 0.51, 0.02)
+	_team_base_ring.visible = false
 	_pedestal_mesh.mesh = HeroModelFactory.get_pedestal_mesh()
+	_pedestal_mesh.visible = false
+	_model_mount.position.y = 0.0
 
 
 func setup_from_dict(data: Dictionary, world_pos: Vector3, is_friendly: bool = true) -> void:
@@ -63,7 +66,7 @@ func setup_from_dict(data: Dictionary, world_pos: Vector3, is_friendly: bool = t
 	var shield_hp := int(data.get("shield_hp", 0))
 
 	# Face toward opponent across the board (-Z is forward in Godot)
-	_visual_root.rotation.y = 0.0 if is_friendly else PI
+	_animator.set_default_yaw(0.0 if is_friendly else PI)
 	_apply_archetype_visuals(utype, side, tier, spec, is_friendly)
 	_health_bar.position.y = 1.82 if tier >= 3 else (1.72 if tier == 2 else 1.62)
 	_health_bar.configure(max_hp, cur_hp, side, tier, spec, is_friendly, energy, max_energy, shield_hp)
@@ -192,9 +195,9 @@ func set_shield_visual(shield_hp: int) -> void:
 	_health_bar.set_shield(shield_hp)
 
 
-func play_skill_cast_visual() -> void:
+func play_skill_cast_visual(target_world_pos: Vector3 = Vector3.INF) -> void:
 	_health_bar.set_energy(0)
-	_animator.play_skill_cast()
+	_animator.play_skill_cast(target_world_pos)
 
 
 func play_merge_visual() -> void:

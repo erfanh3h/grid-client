@@ -9,6 +9,8 @@ signal tile_hovered(coord: Vector2i, hovered: bool)
 
 const HEX_SIZE := 0.80
 const TILE_SCALE := 0.78
+const SECTOR_GAP_X := 0.44
+const SECTOR_GAP_Y := 0.38
 const TILE_SCENE: PackedScene = preload("res://scenes/battlefield/HexTile3D.tscn")
 const UNIT_SCENE: PackedScene = preload("res://scenes/units/UnitView3D.tscn")
 
@@ -37,6 +39,8 @@ var _env_refs: Dictionary = {}
 var _drag_ghost: UnitView3D = null
 var _drag_ring: MeshInstance3D = null
 var _drag_label: Label3D = null
+var _selected_combat_unit_id: String = ""
+var _combat_range_val: int = 0
 
 
 func _play_cue(cue: String) -> void:
@@ -69,22 +73,17 @@ func _ready() -> void:
 
 
 func _init_shared_materials() -> void:
-	# Rich carved-stone checkerboard materials for the 9x9 sector arena
-	_mats["neutral"] = HexMeshFactory.make_textured_tile_material(Color(0.70, 0.72, 0.74), 0.56, 0.08)
-	_mats["zone_yours_a"] = HexMeshFactory.make_textured_tile_material(Color(0.20, 0.48, 0.84), 0.44, 0.14, Color(0.10, 0.36, 0.78), 0.14)
-	_mats["zone_yours_b"] = HexMeshFactory.make_textured_tile_material(Color(0.16, 0.40, 0.72), 0.46, 0.14, Color(0.08, 0.30, 0.66), 0.10)
-	_mats["zone_enemy_a"] = HexMeshFactory.make_textured_tile_material(Color(0.72, 0.24, 0.28), 0.46, 0.12, Color(0.55, 0.12, 0.16), 0.12)
-	_mats["zone_enemy_b"] = HexMeshFactory.make_textured_tile_material(Color(0.60, 0.20, 0.24), 0.48, 0.12, Color(0.45, 0.10, 0.14), 0.09)
-	_mats["zone_common_a"] = HexMeshFactory.make_textured_tile_material(Color(0.90, 0.74, 0.34), 0.38, 0.20, Color(0.72, 0.54, 0.14), 0.18)
-	_mats["zone_common_b"] = HexMeshFactory.make_textured_tile_material(Color(0.80, 0.64, 0.28), 0.40, 0.20, Color(0.60, 0.44, 0.10), 0.14)
-	_mats["obj_tile"] = HexMeshFactory.make_textured_tile_material(Color(0.88, 0.74, 0.36), 0.40, 0.20, Color(0.48, 0.36, 0.12), 0.16)
+	# Light, uniform carved-stone texture for all 81 hexes + full-hex player-colored unit tiles
+	_mats["light_stone"] = HexMeshFactory.make_textured_tile_material(Color(0.86, 0.90, 0.95), 0.52, 0.06)
+	_mats["unit_tile_yours"] = HexMeshFactory.make_textured_tile_material(Color(0.14, 0.44, 0.92), 0.40, 0.14, Color(0.08, 0.32, 0.78), 0.22)
+	_mats["unit_tile_enemy"] = HexMeshFactory.make_textured_tile_material(Color(0.86, 0.18, 0.24), 0.40, 0.14, Color(0.68, 0.10, 0.16), 0.22)
 
-	_mats["sector_pad_yours"] = HexMeshFactory.make_standard_material(Color(0.12, 0.22, 0.38), 0.58, 0.24, Color(0.12, 0.46, 0.90), 0.20)
-	_mats["sector_pad_enemy"] = HexMeshFactory.make_standard_material(Color(0.32, 0.12, 0.16), 0.58, 0.24, Color(0.82, 0.20, 0.24), 0.18)
-	_mats["sector_pad_common"] = HexMeshFactory.make_standard_material(Color(0.42, 0.32, 0.14), 0.44, 0.32, Color(0.92, 0.72, 0.20), 0.28)
-	_mats["sector_trim_yours"] = HexMeshFactory.make_standard_material(Color(0.24, 0.78, 1.0), 0.24, 0.40, Color(0.18, 0.72, 1.0), 0.90)
-	_mats["sector_trim_enemy"] = HexMeshFactory.make_standard_material(Color(0.96, 0.32, 0.36), 0.24, 0.40, Color(0.92, 0.26, 0.30), 0.85)
-	_mats["sector_trim_common"] = HexMeshFactory.make_standard_material(Color(1.0, 0.86, 0.30), 0.20, 0.45, Color(1.0, 0.80, 0.24), 1.05)
+	_mats["sector_pad_yours"] = HexMeshFactory.make_standard_material(Color(0.10, 0.18, 0.32), 0.62, 0.22, Color(0.12, 0.44, 0.88), 0.18)
+	_mats["sector_pad_enemy"] = HexMeshFactory.make_standard_material(Color(0.28, 0.10, 0.14), 0.62, 0.22, Color(0.80, 0.20, 0.24), 0.16)
+	_mats["sector_pad_common"] = HexMeshFactory.make_standard_material(Color(0.32, 0.25, 0.11), 0.50, 0.28, Color(0.88, 0.68, 0.18), 0.24)
+	_mats["sector_trim_yours"] = HexMeshFactory.make_standard_material(Color(0.24, 0.76, 1.0), 0.24, 0.40, Color(0.18, 0.72, 1.0), 0.85)
+	_mats["sector_trim_enemy"] = HexMeshFactory.make_standard_material(Color(0.96, 0.32, 0.36), 0.24, 0.40, Color(0.92, 0.26, 0.30), 0.80)
+	_mats["sector_trim_common"] = HexMeshFactory.make_standard_material(Color(1.0, 0.84, 0.28), 0.20, 0.45, Color(1.0, 0.78, 0.22), 0.95)
 	_mats["zone_strip_yours"] = HexMeshFactory.make_standard_material(Color(0.18, 0.72, 1.0), 0.25, 0.15, Color(0.16, 0.66, 1.0), 0.95)
 	_mats["zone_strip_enemy"] = HexMeshFactory.make_standard_material(Color(0.96, 0.30, 0.32), 0.25, 0.15, Color(0.92, 0.26, 0.28), 0.90)
 
@@ -94,12 +93,12 @@ func _init_shared_materials() -> void:
 	_mats["obj_contested"] = HexMeshFactory.make_standard_material(Color(1.0, 0.56, 0.14), 0.25, 0.25, Color(1.0, 0.50, 0.10), 1.55)
 
 	_mats["hl_zone_idle"] = HexMeshFactory.make_standard_material(Color(0.24, 0.68, 1.0), 0.25, 0.0, Color(0.20, 0.64, 0.98), 0.75)
-	_mats["hl_valid"] = HexMeshFactory.make_standard_material(Color(0.28, 0.92, 1.0), 0.2, 0.0, Color(0.24, 0.88, 1.0), 1.50)
-	_mats["hl_select"] = HexMeshFactory.make_standard_material(Color(1.0, 0.90, 0.24), 0.2, 0.0, Color(1.0, 0.86, 0.18), 1.70)
-	_mats["hl_merge"] = HexMeshFactory.make_standard_material(Color(0.22, 0.98, 0.54), 0.2, 0.0, Color(0.18, 0.94, 0.50), 1.80)
+	_mats["hl_valid"] = HexMeshFactory.make_standard_material(Color(0.06, 0.72, 1.0), 0.2, 0.0, Color(0.06, 0.74, 1.0), 1.55)
+	_mats["hl_select"] = HexMeshFactory.make_standard_material(Color(1.0, 0.86, 0.18), 0.2, 0.0, Color(1.0, 0.82, 0.14), 1.70)
+	_mats["hl_merge"] = HexMeshFactory.make_standard_material(Color(0.14, 0.92, 0.48), 0.2, 0.0, Color(0.12, 0.90, 0.46), 1.75)
 	_mats["hl_occupied"] = HexMeshFactory.make_standard_material(Color(0.54, 0.66, 0.80), 0.3, 0.0, Color(0.36, 0.48, 0.64), 0.42)
-	_mats["hl_range"] = HexMeshFactory.make_standard_material(Color(1.0, 0.74, 0.22), 0.25, 0.0, Color(0.95, 0.66, 0.16), 1.05)
-	_mats["merge_beam"] = HexMeshFactory.make_standard_material(Color(0.22, 0.96, 0.54), 0.2, 0.0, Color(0.18, 0.94, 0.50), 1.7)
+	_mats["hl_range"] = HexMeshFactory.make_standard_material(Color(1.0, 0.48, 0.06), 0.22, 0.0, Color(1.0, 0.42, 0.04), 1.55)
+	_mats["merge_beam"] = HexMeshFactory.make_standard_material(Color(0.14, 0.92, 0.48), 0.2, 0.0, Color(0.12, 0.90, 0.46), 1.7)
 
 
 func _build_arena_backdrop() -> void:
@@ -207,12 +206,24 @@ func _refresh_zone_labels() -> void:
 
 
 func coord_to_world_3d(coord: Vector2i, y: float = 0.0) -> Vector3:
-	return HexGridUtility.axial_to_world_3d(coord, HEX_SIZE, y)
+	var p := HexGridUtility.axial_to_world_3d(coord, HEX_SIZE, y)
+	var sec := HexGridUtility.get_sector_coords(coord)
+	p.x += float(sec.x - 1) * SECTOR_GAP_X
+	p.z += float(sec.y - 1) * SECTOR_GAP_Y
+	return p
 
 
 func world_3d_to_coord(world_pos: Vector3) -> Vector2i:
-	var c := HexGridUtility.world_3d_to_axial(world_pos, HEX_SIZE)
-	return c if HexGridUtility.is_valid(c) else Vector2i(999, 999)
+	var best := Vector2i(999, 999)
+	var best_d2 := (HEX_SIZE * 0.98) * (HEX_SIZE * 0.98)
+	var p2 := Vector2(world_pos.x, world_pos.z)
+	for c in HexGridUtility.all_coordinates():
+		var wp := coord_to_world_3d(c, 0.0)
+		var d2 := p2.distance_squared_to(Vector2(wp.x, wp.z))
+		if d2 <= best_d2:
+			best_d2 = d2
+			best = c
+	return best
 
 
 func screen_pos_to_coord(screen_pos: Vector2) -> Vector2i:
@@ -251,17 +262,8 @@ func _refresh_tile_layout_and_materials() -> void:
 	ArenaEnvironmentBuilder.update_team_banners(_env_refs, _my_side)
 
 
-func _base_material_for_coord(coord: Vector2i) -> StandardMaterial3D:
-	if _objectives_enabled and not HexGridUtility.get_objective_id(coord).is_empty():
-		return _mats["obj_tile"]
-	var off := HexGridUtility.to_offset(coord)
-	var alt := ((off.x + off.y) & 1) == 0
-	var owner := HexGridUtility.get_sector_owner(coord)
-	if owner == "COMMON":
-		return _mats["zone_common_a" if alt else "zone_common_b"]
-	if owner == _my_side:
-		return _mats["zone_yours_a" if alt else "zone_yours_b"]
-	return _mats["zone_enemy_a" if alt else "zone_enemy_b"]
+func _base_material_for_coord(_coord: Vector2i) -> StandardMaterial3D:
+	return _mats["light_stone"]
 
 
 func set_objectives_enabled(enabled: bool) -> void:
@@ -298,6 +300,44 @@ func reset_camera() -> void:
 	_camera_rig.reset_view()
 
 
+func zoom_in() -> void:
+	_camera_rig.zoom_by(0.86)
+
+
+func zoom_out() -> void:
+	_camera_rig.zoom_by(1.16)
+
+
+func get_zoom_percent() -> int:
+	return _camera_rig.get_zoom_percent()
+
+
+func get_unit_state(unit_id: String) -> Dictionary:
+	if _units.has(unit_id):
+		return (_units[unit_id] as UnitView3D).unit_data
+	return {}
+
+
+func set_range_preview(origin: Vector2i, range_val: int, selected_unit_id: String = "") -> void:
+	_selected_combat_unit_id = selected_unit_id
+	_combat_range_val = range_val
+	for uid in _units.keys():
+		(_units[uid] as UnitView3D).set_selected(uid == selected_unit_id)
+	for coord in _tiles.keys():
+		var tile: HexTile3D = _tiles[coord]
+		var in_range: bool = (
+			range_val > 0
+			and origin.x < 900
+			and coord != origin
+			and HexGridUtility.distance(origin, coord) <= range_val
+		)
+		tile.set_range_highlight(in_range, _mats["hl_range"])
+		if coord == origin and range_val > 0:
+			tile.set_highlight(true, _mats["hl_select"], true)
+		else:
+			tile.set_highlight(false)
+
+
 func sync_units(units_data: Array) -> void:
 	var active_ids := {}
 	var occupied_coords := {}
@@ -312,11 +352,11 @@ func sync_units(units_data: Array) -> void:
 		var is_friendly := (str(u.get("owner_side", "A")) == _my_side)
 		if _units.has(uid):
 			var view: UnitView3D = _units[uid]
-			view.scale = Vector3.ONE * 0.94
+			view.scale = Vector3.ONE * 1.10
 			view.setup_from_dict(u, world_pos, is_friendly)
 		else:
 			var view: UnitView3D = UNIT_SCENE.instantiate()
-			view.scale = Vector3.ONE * 0.94
+			view.scale = Vector3.ONE * 1.10
 			_units_root.add_child(view)
 			view.setup_from_dict(u, world_pos, is_friendly)
 			view.unit_clicked.connect(func(clicked_id: String) -> void: unit_selected.emit(clicked_id))
@@ -331,8 +371,7 @@ func sync_units(units_data: Array) -> void:
 			stale.queue_free()
 			_units.erase(existing_id)
 
-	for coord in _tiles.keys():
-		(_tiles[coord] as HexTile3D).set_occupied(occupied_coords.has(coord))
+	_refresh_tile_occupancy()
 
 
 func update_planning_highlights(
@@ -382,8 +421,6 @@ func update_planning_highlights(
 			tile.set_highlight(true, _mats["hl_valid"], true)
 		elif show_zone_idle and legal_set.has(coord):
 			tile.set_highlight(true, _mats["hl_zone_idle"], false)
-		elif occupied_set.has(coord):
-			tile.set_highlight(true, _mats["hl_occupied"], false)
 		else:
 			tile.set_highlight(false)
 
@@ -566,6 +603,8 @@ func play_combat_event(ev: Dictionary) -> void:
 				var dest := Vector2i(int(to_d["q"]), int(to_d["r"]))
 				var world_pos := coord_to_world_3d(dest, 0.14)
 				(_units[uid] as UnitView3D).move_to_world(dest, world_pos)
+				if uid == _selected_combat_unit_id and _combat_range_val > 0:
+					set_range_preview(dest, _combat_range_val, uid)
 				_refresh_tile_occupancy()
 				_play_cue("move")
 		"AttackStarted":
@@ -592,10 +631,10 @@ func play_combat_event(ev: Dictionary) -> void:
 				var shield_val := int(payload.get("shield_hp", -1))
 				if shield_val >= 0:
 					caster_u.set_shield_visual(shield_val)
-				caster_u.play_skill_cast_visual()
+				var trg_u: UnitView3D = _units[tid] if _units.has(tid) else null
+				caster_u.play_skill_cast_visual(trg_u.position if (trg_u != null and tid != uid) else Vector3.INF)
 				_effect_pool.spawn_skill_callout(caster_u.position, _skill_callout_label(sname), is_friendly)
-				if not tid.is_empty() and tid != uid and _units.has(tid):
-					var trg_u: UnitView3D = _units[tid]
+				if trg_u != null and tid != uid:
 					_effect_pool.spawn_attack_fx(caster_u.position, trg_u.position, "MAGICAL")
 				_camera_rig.add_shake(0.18)
 				_play_cue("crit")
@@ -632,6 +671,8 @@ func play_combat_event(ev: Dictionary) -> void:
 			var uid := str(payload.get("unit_id", ""))
 			if _units.has(uid):
 				var u: UnitView3D = _units[uid]
+				if uid == _selected_combat_unit_id:
+					set_range_preview(Vector2i(999, 999), 0, "")
 				_effect_pool.spawn_death_burst(u.position)
 				_camera_rig.add_shake(0.32)
 				u.play_death_visual()
@@ -665,13 +706,19 @@ func _skill_callout_label(skill_name: String) -> String:
 
 
 func _refresh_tile_occupancy() -> void:
-	var occ := {}
+	var occ_side := {}
 	for u in _units.values():
 		var uv := u as UnitView3D
 		if uv.visible:
-			occ[uv.coord] = true
+			occ_side[uv.coord] = (str(uv.unit_data.get("owner_side", "A")) == _my_side)
 	for coord in _tiles.keys():
-		(_tiles[coord] as HexTile3D).set_occupied(occ.has(coord))
+		var tile: HexTile3D = _tiles[coord]
+		var has_u := occ_side.has(coord)
+		tile.set_occupied(has_u)
+		if has_u:
+			tile.set_base_material(_mats["unit_tile_yours"] if bool(occ_side[coord]) else _mats["unit_tile_enemy"])
+		else:
+			tile.set_base_material(_base_material_for_coord(coord))
 
 
 func _objective_world_pos(oid: String) -> Vector3:

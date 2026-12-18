@@ -7,6 +7,10 @@ const OBJ_IDS: PackedStringArray = ["LEFT", "CENTER", "RIGHT"]
 @onready var _hud_control: Control = $HUDLayer/RootControl
 @onready var _top_bar: PanelContainer = %TopBar
 @onready var _guide_banner: PanelContainer = %GuideBanner
+@onready var _zoom_bar: PanelContainer = %ZoomBar
+@onready var _zoom_out_btn: Button = %ZoomOutBtn
+@onready var _zoom_reset_btn: Button = %ZoomResetBtn
+@onready var _zoom_in_btn: Button = %ZoomInBtn
 @onready var _prep_dock: PanelContainer = %PreparationDock
 @onready var _combat_dock: PanelContainer = %CombatDock
 
@@ -52,7 +56,6 @@ const OBJ_IDS: PackedStringArray = ["LEFT", "CENTER", "RIGHT"]
 @onready var _help_btn: Button = %HelpBtn
 @onready var _help_overlay: PanelContainer = %HelpOverlay
 @onready var _help_close_btn: Button = %HelpCloseBtn
-@onready var _reset_cam_btn: Button = %ResetCamBtn
 @onready var _ai_debug_btn: Button = %AiDebugBtn
 @onready var _ai_debug_panel: PanelContainer = %AiDebugPanel
 @onready var _ai_debug_label: Label = %AiDebugLabel
@@ -73,6 +76,7 @@ var _selected_card_idx: int = -1
 var _selected_unit_id: String = ""
 var _planning_timer_sec: float = 20.0
 var _battle_tick: int = 0
+var _battle_max_ticks: int = 90
 var _match_finished: bool = false
 var _combat_logs: PackedStringArray = []
 var _error_flash_timer: float = 0.0
@@ -101,6 +105,7 @@ func _ready() -> void:
 	_help_overlay.visible = false
 	_drag_pill.visible = false
 	_battlefield.set_objectives_enabled(false)
+	_refresh_zoom_label()
 	if NetworkManager.is_pvp_match():
 		var cached := NetworkManager.consume_latest_snapshot()
 		if not cached.is_empty():
@@ -124,11 +129,14 @@ func _apply_tactical_styles() -> void:
 	GameTheme.style_panel(_help_overlay, Color(0.06, 0.10, 0.20, 0.98), Color(0.36, 0.84, 1.0, 0.92), 2, 16, 18, 16)
 	GameTheme.style_panel(_reconnect_overlay, Color(0.08, 0.10, 0.18, 0.96), Color(1.0, 0.64, 0.22, 0.92), 2, 12, 14, 10)
 	GameTheme.style_panel(_drag_pill, Color(0.07, 0.15, 0.30, 0.96), Color(1.0, 0.86, 0.32, 0.98), 2, 10, 12, 6)
+	GameTheme.style_panel(_zoom_bar, Color(0.06, 0.10, 0.19, 0.90), Color(0.32, 0.56, 0.88, 0.80), 1, 8, 3, 3)
+	GameTheme.style_cta_button(_zoom_out_btn, "SLATE", 10, 4, 2)
+	GameTheme.style_cta_button(_zoom_reset_btn, "SLATE", 9, 4, 2)
+	GameTheme.style_cta_button(_zoom_in_btn, "SLATE", 10, 4, 2)
 	GameTheme.style_panel(_ai_debug_panel, Color(0.06, 0.10, 0.18, 0.94), Color(0.42, 0.64, 0.92, 0.80), 2, 12, 12, 10)
 
 	GameTheme.style_cta_button(_menu_btn, "SLATE", 9, 10, 5)
 	GameTheme.style_cta_button(_help_btn, "ROYAL", 9, 8, 5)
-	GameTheme.style_cta_button(_reset_cam_btn, "SLATE", 9, 10, 5)
 	GameTheme.style_button(_ai_debug_btn, Color(0.24, 0.15, 0.38, 0.96), Color(0.74, 0.50, 1.0, 0.82), 9, 2, 8, 5)
 	GameTheme.style_cta_button(_reroll_btn, "ROYAL", 10, 10, 6)
 	GameTheme.style_cta_button(_ready_btn, "EMERALD", 10, 12, 6)
@@ -146,7 +154,6 @@ func _apply_translations() -> void:
 	LocalizationManager.apply_control_tree(_hud_control)
 	_merge_btn.text = LocalizationManager.translate("BATTLE_MERGE")
 	_clear_sel_btn.text = LocalizationManager.translate("BTN_DESELECT")
-	_reset_cam_btn.text = LocalizationManager.translate("BATTLE_RESET_CAM")
 	_ai_debug_btn.text = LocalizationManager.translate("BATTLE_AI_DEBUG")
 	_menu_btn.text = LocalizationManager.translate("BATTLE_MENU")
 	_help_btn.text = LocalizationManager.translate("HELP_BTN")
@@ -192,7 +199,18 @@ func _connect_signals() -> void:
 		AudioManager.play_cue("select")
 		NetworkManager.send_lock_deployment()
 	)
-	_reset_cam_btn.pressed.connect(func() -> void: _battlefield.reset_camera())
+	_zoom_out_btn.pressed.connect(func() -> void:
+		_battlefield.zoom_out()
+		_refresh_zoom_label()
+	)
+	_zoom_reset_btn.pressed.connect(func() -> void:
+		_battlefield.reset_camera()
+		_refresh_zoom_label()
+	)
+	_zoom_in_btn.pressed.connect(func() -> void:
+		_battlefield.zoom_in()
+		_refresh_zoom_label()
+	)
 	_menu_btn.pressed.connect(_on_back_to_menu)
 	_help_btn.pressed.connect(func() -> void:
 		AudioManager.play_cue("select")
@@ -248,12 +266,19 @@ func _start_new_match() -> void:
 	NetworkManager.create_test_match(NetworkManager.get_player_id(), 20)
 
 
+func _refresh_zoom_label() -> void:
+	if _zoom_reset_btn != null and _battlefield != null:
+		_zoom_reset_btn.text = "%d%%" % _battlefield.get_zoom_percent()
+
+
 func _on_back_to_menu() -> void:
 	NetworkManager.leave_match()
 	get_tree().change_scene_to_file("res://scenes/main/MainMenu.tscn")
 
 
 func _process(delta: float) -> void:
+	if _phase == "BATTLE" and _zoom_reset_btn != null:
+		_refresh_zoom_label()
 	if _error_flash_timer > 0.0:
 		_error_flash_timer = maxf(0.0, _error_flash_timer - delta)
 		if _error_flash_timer == 0.0:
@@ -333,7 +358,8 @@ func _on_match_snapshot(snap: Dictionary) -> void:
 		_seed_battle_unit_counts(bunits)
 		_battlefield.sync_units(bunits)
 		_battle_tick = int(bsnap.get("tick", 0))
-		var rem_sec := ceili(float(maxi(0, int(bsnap.get("max_ticks", 180)) - _battle_tick)) * 0.25)
+		_battle_max_ticks = maxi(1, int(bsnap.get("max_ticks", 90)))
+		var rem_sec := ceili(float(maxi(0, _battle_max_ticks - _battle_tick)) * 0.25)
 		_timer_lbl.text = "%s %ds" % [LocalizationManager.translate("BATTLE_PHASE_COMBAT"), rem_sec]
 		_timer_lbl.modulate = Color(1.0, 0.82, 0.30)
 	else:
@@ -416,6 +442,8 @@ func _on_phase_changed(payload: Dictionary) -> void:
 		_reset_combat_hud_state()
 		if payload.has("battle_snapshot") and payload["battle_snapshot"] is Dictionary:
 			var bsnap: Dictionary = payload["battle_snapshot"]
+			_battle_tick = int(bsnap.get("tick", 0))
+			_battle_max_ticks = maxi(1, int(bsnap.get("max_ticks", 90)))
 			var bunits: Array = bsnap.get("units", [])
 			_seed_battle_unit_counts(bunits)
 			_battlefield.sync_units(bunits)
@@ -436,7 +464,7 @@ func _on_formation_revealed(payload: Dictionary) -> void:
 func _on_battle_event_batch(events: Array) -> void:
 	for ev in events:
 		_battle_tick = int(ev.get("tick", _battle_tick))
-		var rem_sec := ceili(float(maxi(0, 180 - _battle_tick)) * 0.25)
+		var rem_sec := ceili(float(maxi(0, _battle_max_ticks - _battle_tick)) * 0.25)
 		_timer_lbl.text = "%s %ds" % [LocalizationManager.translate("BATTLE_PHASE_COMBAT"), rem_sec]
 		_timer_lbl.modulate = Color(1.0, 0.82, 0.30)
 		_battlefield.play_combat_event(ev)
@@ -603,6 +631,8 @@ func _on_card_drag_ended(idx: int, screen_pos: Vector2) -> void:
 	if _can_drop_card_at(utype, drop_coord):
 		NetworkManager.send_deploy_unit(idx, drop_coord)
 	else:
+		if HexGridUtility.is_valid(drop_coord) and not HexGridUtility.is_in_deployment_zone(drop_coord, _my_side):
+			_set_transient_error(LocalizationManager.translate_error("OUTSIDE_DEPLOYMENT_ZONE", "Place inside your highlighted hex zone."), Color(1.0, 0.45, 0.45))
 		_refresh_ui()
 
 
@@ -635,14 +665,15 @@ func _input(event: InputEvent) -> void:
 	if _pending_drag_unit_id.is_empty() and _active_drag_unit_id.is_empty():
 		return
 
-	if event is InputEventMouseMotion:
-		_handle_unit_drag_motion(event.position)
-	elif event is InputEventScreenDrag and event.index == 0:
-		_handle_unit_drag_motion(event.position)
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
-		_handle_unit_drag_release(event.position)
-	elif event is InputEventScreenTouch and event.index == 0 and not event.pressed:
-		_handle_unit_drag_release(event.position)
+	var local_ev := _hud_control.make_input_local(event)
+	if local_ev is InputEventMouseMotion:
+		_handle_unit_drag_motion((local_ev as InputEventMouseMotion).position)
+	elif local_ev is InputEventScreenDrag and (local_ev as InputEventScreenDrag).index == 0:
+		_handle_unit_drag_motion((local_ev as InputEventScreenDrag).position)
+	elif local_ev is InputEventMouseButton and (local_ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not (local_ev as InputEventMouseButton).pressed:
+		_handle_unit_drag_release((local_ev as InputEventMouseButton).position)
+	elif local_ev is InputEventScreenTouch and (local_ev as InputEventScreenTouch).index == 0 and not (local_ev as InputEventScreenTouch).pressed:
+		_handle_unit_drag_release((local_ev as InputEventScreenTouch).position)
 
 
 func _handle_unit_drag_motion(screen_pos: Vector2) -> void:
@@ -781,10 +812,35 @@ func _cancel_all_drags() -> void:
 
 
 func _on_unit_selected(unit_id: String) -> void:
-	if _phase != "PLANNING" or bool(_view.get("locked", false)):
+	if not _active_drag_unit_id.is_empty():
 		return
+	AudioManager.play_cue("select")
+	_error_flash_timer = 0.0
+
+	if _phase != "PLANNING" or bool(_view.get("locked", false)):
+		var bu := _battlefield.get_unit_state(unit_id)
+		if bu.is_empty():
+			return
+		_selected_unit_id = "" if _selected_unit_id == unit_id else unit_id
+		if _selected_unit_id.is_empty():
+			_battlefield.set_range_preview(Vector2i(999, 999), 0, "")
+		else:
+			var bp := Vector2i(int(bu.get("position", {}).get("q", bu.get("q", 999))), int(bu.get("position", {}).get("r", bu.get("r", 999))))
+			var brng := int(bu.get("attack_range", 1))
+			_battlefield.set_range_preview(bp, brng, _selected_unit_id)
+		return
+
 	var u := _find_visible_unit(unit_id)
-	if u.is_empty() or str(u.get("owner_side", "")) != _my_side:
+	if u.is_empty():
+		u = _battlefield.get_unit_state(unit_id)
+	if u.is_empty():
+		return
+
+	var is_mine := str(u.get("owner_side", "")) == _my_side
+	if not is_mine:
+		_selected_card_idx = -1
+		_selected_unit_id = "" if _selected_unit_id == unit_id else unit_id
+		_refresh_ui()
 		return
 
 	# Drop-to-stack ★ Rank-Up when a matching Draft Card is active
@@ -796,8 +852,6 @@ func _on_unit_selected(unit_id: String) -> void:
 				NetworkManager.send_deploy_unit(_selected_card_idx, Vector2i(int(pos_d["q"]), int(pos_d["r"])))
 				return
 
-	AudioManager.play_cue("select")
-	_error_flash_timer = 0.0
 	# One-action on-board stack-merge when clicking another matching same-tier unit
 	if not _selected_unit_id.is_empty() and _selected_unit_id != unit_id:
 		if _is_mergeable_pair(_selected_unit_id, unit_id):
@@ -813,14 +867,28 @@ func _on_unit_selected(unit_id: String) -> void:
 
 func _on_tile_selected(coord: Vector2i) -> void:
 	if _phase != "PLANNING" or bool(_view.get("locked", false)):
+		if not _selected_unit_id.is_empty():
+			_selected_unit_id = ""
+			_battlefield.set_range_preview(Vector2i(999, 999), 0, "")
 		return
 	if _selected_card_idx >= 0:
+		if not HexGridUtility.is_in_deployment_zone(coord, _my_side):
+			_set_transient_error(LocalizationManager.translate_error("OUTSIDE_DEPLOYMENT_ZONE", "Place inside your highlighted hex zone."), Color(1.0, 0.45, 0.45))
+			return
 		NetworkManager.send_deploy_unit(_selected_card_idx, coord)
 		return
 	if not _selected_unit_id.is_empty():
+		var sel_u := _find_visible_unit(_selected_unit_id)
 		var occupant := _find_unit_at_coord(coord)
 		if occupant.is_empty():
-			NetworkManager.send_reposition_unit(_selected_unit_id, coord)
+			if not sel_u.is_empty() and str(sel_u.get("owner_side", "")) == _my_side:
+				if not HexGridUtility.is_in_deployment_zone(coord, _my_side):
+					_set_transient_error(LocalizationManager.translate_error("OUTSIDE_DEPLOYMENT_ZONE", "Move inside your highlighted hex zone."), Color(1.0, 0.45, 0.45))
+					return
+				NetworkManager.send_reposition_unit(_selected_unit_id, coord)
+			else:
+				_selected_unit_id = ""
+				_refresh_ui()
 		else:
 			_on_unit_selected(str(occupant["unit_id"]))
 	else:
@@ -1087,11 +1155,16 @@ func _refresh_ui() -> void:
 	_refresh_guide_banner()
 
 	var can_deploy_empty := (board_count < board_cap)
+	var sel_is_mine := true
+	if not _selected_unit_id.is_empty():
+		var sel_u := _find_visible_unit(_selected_unit_id)
+		sel_is_mine = (not sel_u.is_empty()) and (str(sel_u.get("owner_side", "")) == _my_side)
 	var show_valid := (not locked) and (
 		(_selected_card_idx >= 0 and can_deploy_empty)
-		or (not _selected_unit_id.is_empty())
+		or (not _selected_unit_id.is_empty() and sel_is_mine)
 	)
-	var show_zone_idle := (not locked) and (not show_valid) and (deployed < max_picks) and can_deploy_empty
+	# Keep idle grid uniform & light; highlight placement cells only when placing/moving a unit
+	var show_zone_idle := false
 	_battlefield.update_planning_highlights(
 		_view.get("legal_deployment_cells", []),
 		_selected_unit_id,
@@ -1119,6 +1192,8 @@ func _set_idle_inspector(pairs: Array) -> void:
 
 
 func _refresh_guide_banner() -> void:
+	if _phase == "BATTLE" and _zoom_reset_btn != null:
+		_refresh_zoom_label()
 	if _error_flash_timer > 0.0:
 		return
 	if _phase == "BATTLE":

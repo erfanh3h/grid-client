@@ -39,6 +39,7 @@ var _merge_timer: float = 0.0
 var _skill_timer: float = 0.0
 var _is_dying: bool = false
 var _death_timer: float = 0.0
+var _target_yaw: float = 0.0
 
 
 func _ready() -> void:
@@ -72,14 +73,24 @@ func set_base_scale(s: float) -> void:
 		_visual_root.scale = Vector3.ONE * _base_scale
 
 
+func set_default_yaw(yaw_rad: float) -> void:
+	_target_yaw = yaw_rad
+	if _visual_root != null:
+		_visual_root.rotation.y = yaw_rad
+
+
 func set_immediate_position(pos: Vector3) -> void:
 	_move_from = pos
 	_move_to = pos
 	_move_progress = 1.0
+	_attack_timer = 0.0
+	_hit_timer = 0.0
+	_skill_timer = 0.0
 	_is_dying = false
 	if _visual_root != null:
 		_visual_root.rotation.x = 0.0
 		_visual_root.rotation.z = 0.0
+		_visual_root.position = Vector3(0.0, _base_visual_y, 0.0)
 	if _unit_node != null:
 		_unit_node.position = pos
 
@@ -93,8 +104,8 @@ func play_move(to_pos: Vector3, duration: float = 0.25) -> void:
 	_move_progress = 0.0
 	var dir := (_move_to - _move_from)
 	dir.y = 0.0
-	if dir.length_squared() > 0.001 and _visual_root != null and _visual_root.is_inside_tree():
-		_visual_root.look_at(_visual_root.global_position + dir, Vector3.UP)
+	if dir.length_squared() > 0.001:
+		_target_yaw = atan2(-dir.x, -dir.z)
 
 
 func play_attack(target_world_pos: Vector3, lunge_dist: float = 0.36) -> void:
@@ -104,8 +115,7 @@ func play_attack(target_world_pos: Vector3, lunge_dist: float = 0.36) -> void:
 	dir.y = 0.0
 	if dir.length_squared() > 0.001:
 		_attack_dir = dir.normalized()
-		if _visual_root != null and _visual_root.is_inside_tree():
-			_visual_root.look_at(_visual_root.global_position + _attack_dir, Vector3.UP)
+		_target_yaw = atan2(-_attack_dir.x, -_attack_dir.z)
 	_attack_lunge_dist = lunge_dist
 	_attack_timer = 0.28
 
@@ -114,7 +124,12 @@ func play_hit() -> void:
 	_hit_timer = 0.20
 
 
-func play_skill_cast() -> void:
+func play_skill_cast(target_world_pos: Vector3 = Vector3.INF) -> void:
+	if _unit_node != null and target_world_pos != Vector3.INF:
+		var dir := target_world_pos - _unit_node.position
+		dir.y = 0.0
+		if dir.length_squared() > 0.001:
+			_target_yaw = atan2(-dir.x, -dir.z)
 	_skill_timer = 0.44
 
 
@@ -135,6 +150,12 @@ func _process(delta: float) -> void:
 		_move_progress = minf(1.0, _move_progress + delta / _move_duration)
 		var smooth := _move_progress * _move_progress * (3.0 - 2.0 * _move_progress)
 		_unit_node.position = _move_from.lerp(_move_to, smooth)
+
+	# Smoothly turn body and head toward attack/move target
+	var yaw_diff := wrapf(_target_yaw - _visual_root.rotation.y, -PI, PI)
+	_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, _target_yaw, clampf(delta * 16.0, 0.0, 1.0))
+	if _head_pivot != null:
+		_head_pivot.rotation.y = lerpf(_head_pivot.rotation.y, clampf(yaw_diff, -0.65, 0.65), clampf(delta * 20.0, 0.0, 1.0))
 
 	if _is_dying:
 		_death_timer = maxf(0.0, _death_timer - delta)
